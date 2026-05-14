@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Claro Vero - By D3 Labs</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #0a1929 0%, #14253d 100%);
+    color: #e8eef7;
+    min-height: 100vh;
+    padding: 0;
+  }
+  header {
+    background: linear-gradient(90deg, #b91c1c 0%, #1e3a8a 50%, #b91c1c 100%);
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 4px 18px rgba(0,0,0,.4);
+    border-bottom: 3px solid #f8d568;
+  }
+  header h1 {
+    font-size: 2.4em;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,.5);
+    color: #fff;
+  }
+  header .tagline {
+    margin-top: 6px;
+    font-size: 0.95em;
+    color: #f8d568;
+    letter-spacing: 2px;
+    font-weight: 600;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+  }
+  .card {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+  }
+  .card h2 {
+    font-size: 1.3em;
+    margin-bottom: 16px;
+    color: #f8d568;
+    border-bottom: 1px solid rgba(248,213,104,.3);
+    padding-bottom: 8px;
+  }
+  .controls {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .control-group {
+    flex: 1;
+    min-width: 220px;
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.9em;
+    color: #b8c5d6;
+    font-weight: 600;
+  }
+  select, input[type="file"] {
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(0,0,0,.3);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 1em;
+  }
+  select:focus, input[type="file"]:focus {
+    outline: none;
+    border-color: #f8d568;
+  }
+  button {
+    padding: 11px 22px;
+    background: #f8d568;
+    color: #0a1929;
+    border: none;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1em;
+    transition: transform .15s, box-shadow .15s;
+  }
+  button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(248,213,104,.4);
+  }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .stat-box {
+    background: rgba(0,0,0,.3);
+    border-radius: 10px;
+    padding: 18px;
+    border-left: 4px solid #f8d568;
+  }
+  .stat-box.factual { border-left-color: #ef4444; }
+  .stat-box.possibly { border-left-color: #f59e0b; }
+  .stat-box.summary { border-left-color: #a855f7; }
+  .stat-box.eligible { border-left-color: #22c55e; }
+  .stat-box .label {
+    font-size: 0.85em;
+    color: #b8c5d6;
+    margin-bottom: 6px;
+  }
+  .stat-box .value {
+    font-size: 1.8em;
+    font-weight: 800;
+    color: #fff;
+  }
+  .stat-box .sub {
+    font-size: 0.8em;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+  .breakdown {
+    margin-top: 14px;
+    padding: 14px;
+    background: rgba(0,0,0,.25);
+    border-radius: 8px;
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    font-size: 0.95em;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row .key { color: #b8c5d6; }
+  .breakdown-row .val { font-weight: 700; color: #fff; }
+  #status {
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 6px;
+    font-size: 0.9em;
+    display: none;
+  }
+  #status.show { display: block; }
+  #status.info { background: rgba(59,130,246,.15); border: 1px solid #3b82f6; }
+  #status.error { background: rgba(239,68,68,.15); border: 1px solid #ef4444; }
+  #status.success { background: rgba(34,197,94,.15); border: 1px solid #22c55e; }
+  details {
+    margin-top: 14px;
+    background: rgba(0,0,0,.25);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #f8d568;
+    user-select: none;
+  }
+  table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 0.85em;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  th { color: #f8d568; font-weight: 700; background: rgba(0,0,0,.2); }
+  td { color: #d1d5db; }
+  tr:hover td { background: rgba(255,255,255,.03); }
+  .hidden { display: none !important; }
+  .progress {
+    width: 100%;
+    height: 8px;
+    background: rgba(0,0,0,.4);
+    border-radius: 4px;
+    margin-top: 10px;
+    overflow: hidden;
+    display: none;
+  }
+  .progress.show { display: block; }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #f8d568, #ef4444);
+    width: 0%;
+    transition: width .3s;
+  }
+  footer {
+    text-align: center;
+    padding: 24px;
+    color: #6b7280;
+    font-size: 0.85em;
+  }
+  .download-btn {
+    margin-top: 10px;
+    background: #1e3a8a;
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 0.85em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CLARO VERO</h1>
+  <div class="tagline">BY D3 LABS</div>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Step 1: Select a State & Import Registry</h2>
+    <div class="controls">
+      <div class="control-group">
+        <label for="stateSelect">US State</label>
+        <select id="stateSelect">
+          <option value="">— Choose a state —</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="fileInput">Voter Registry File (.xlsx, .xls, .csv, .txt, .tsv)</label>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.txt,.tsv,.dat,.psv" />
+      </div>
+      <div>
+        <button id="analyzeBtn" disabled>Analyze Registry</button>
+      </div>
+    </div>
+    <div class="progress" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <div id="status"></div>
+  </div>
+
+  <div id="results" class="hidden">
+
+    <div class="card">
+      <h2 style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <span>Overview</span>
+        <button id="snapshotBtn" style="font-size:0.85em; padding:8px 16px;">Snapshot — Download PNG of these stats</button>
+      </h2>
+      <div class="stats-grid">
+        <div class="stat-box eligible">
+          <div class="label">Estimated Eligible Voters (State)</div>
+          <div class="value" id="eligibleCount">—</div>
+          <div class="sub" id="eligibleSub">U.S. citizens age 18+ (CVAP est.)</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Records on Registration</div>
+          <div class="value" id="registeredCount">—</div>
+          <div class="sub" id="registeredSub">Total rows imported</div>
+        </div>
+        <div class="stat-box factual">
+          <div class="label">Factually Ineligible</div>
+          <div class="value" id="factualCount">—</div>
+          <div class="sub">Confirmed duplicates + Age &gt; 115 + Invalid Registration</div>
+        </div>
+        <div class="stat-box factual">
+          <div class="label">Invalid Registration</div>
+          <div class="value" id="invalidRegCount">—</div>
+          <div class="sub">PO Box used as residential address</div>
+        </div>
+        <div class="stat-box possibly">
+          <div class="label">Possibly Ineligible</div>
+          <div class="value" id="possiblyCount">—</div>
+          <div class="sub">Non-residential or 10+ at one address</div>
+        </div>
+        <div class="stat-box summary">
+          <div class="label">Total Flagged (Sum)</div>
+          <div class="value" id="totalCount">—</div>
+          <div class="sub" id="totalPct">— of registration</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Factually Ineligible — Breakdown</h2>
+      <div class="breakdown">
+        <div class="breakdown-row"><span class="key">Invalid registration (PO Box as residential address)</span><span class="val" id="invalidRegBreakdown">0</span></div>
+        <div class="breakdown-row"><span class="key">Invalid address (non-existent, placeholder, or junk data)</span><span class="val" id="invalidAddrBreakdown">0</span></div>
+        <div class="breakdown-row"><span class="key">Confirmed duplicates (same Voter ID, or same full name + DOB <em>at the same address</em>)</span><span class="val" id="dupCount">0</span></div>
+        <div class="breakdown-row"><span class="key">Age over 115 (by DOB)</span><span class="val" id="ageCount">0</span></div>
+      </div>
+      <details>
+        <summary>View invalid-registration records sample (up to 100)</summary>
+        <div id="invalidRegTableContainer"></div>
+        <button class="download-btn" id="downloadInvalidReg">Download full invalid-registration list (CSV)</button>
+      </details>
+      <details>
+        <summary>View invalid-address records sample (up to 100)</summary>
+        <div id="invalidAddrTableContainer"></div>
+        <button class="download-btn" id="downloadInvalidAddr">Download full invalid-address list (CSV)</button>
+      </details>
+      <details>
+        <summary>View confirmed duplicates sample (up to 100)</summary>
+        <div id="dupTableContainer"></div>
+        <button class="download-btn" id="downloadDup">Download full confirmed-duplicates list (CSV)</button>
+      </details>
+      <details>
+        <summary>View records with age &gt; 115 (up to 100)</summary>
+        <div id="ageTableContainer"></div>
+        <button class="download-btn" id="downloadAge">Download full age-flagged list (CSV)</button>
+      </details>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1);">
+        <button id="generateSummary" style="background:#ef4444; color:#fff; font-size:1.05em; padding:13px 26px;">Generate Summary — Download all Factually Ineligible records (with timestamp)</button>
+      </div>
+
+      <div style="margin-top:18px; padding:14px 16px; background:rgba(59,130,246,.08); border-left:4px solid #3b82f6; border-radius:6px;">
+        <h3 style="font-size:1em; color:#f8d568; margin-bottom:8px;">What can I do about "Factually Ineligible" voters on my state's voter rolls?</h3>
+        <p style="font-size:0.95em; color:#d1d5db; line-height:1.5;">
+          Submit these to your state's Secretary of State for removal. Most Secretary of State offices have an election integrity contact or formal "voter list maintenance" procedure for reporting ineligible registrations. Each state's process is different — many accept formal challenges in writing, citing the statutory basis for removal (deceased, ineligible address, duplicate registration, etc.). Use the downloaded CSV as supporting evidence.
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #64748b;">
+      <h2 style="color:#94a3b8;">Likely Name Collisions — <span style="font-size:0.7em; color:#94a3b8;">(informational, NOT counted)</span></h2>
+      <p style="font-size:0.9em; color:#b8c5d6; margin-bottom:10px;">
+        Records where two or more voters share the same full name and date of birth but live at different addresses.
+        For sources that only provide a birth year (e.g. Washington), this can be two different people who share a popular name and the same DOB — common Anglo and Hispanic names produce many such matches. <em>Not</em> counted in Factually Ineligible.
+      </p>
+      <div class="breakdown">
+        <div class="breakdown-row"><span class="key">Same full name + DOB at different addresses</span><span class="val" id="collisionCount">0</span></div>
+      </div>
+      <details>
+        <summary>View name-collision records sample (up to 100)</summary>
+        <div id="collisionTableContainer"></div>
+        <button class="download-btn" id="downloadCollision">Download full name-collision list (CSV)</button>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Possibly Ineligible — Breakdown</h2>
+      <div class="breakdown">
+        <div class="breakdown-row"><span class="key">At non-residential addresses (hotels, prisons, businesses, etc.)</span><span class="val" id="nonResCount">0</span></div>
+        <div class="breakdown-row"><span class="key">10+ voters at a single physical address</span><span class="val" id="overCrowdCount">0</span></div>
+      </div>
+      <details>
+        <summary>View non-residential address records (up to 100)</summary>
+        <div id="nonResTableContainer"></div>
+        <button class="download-btn" id="downloadNonRes">Download full non-residential list (CSV)</button>
+      </details>
+      <details>
+        <summary>Shared PO Box concentration (informational — these voters are already counted under Invalid Registration above)</summary>
+        <p style="font-size:0.85em;color:#94a3b8;margin:6px 0;">PO Boxes shared by 3+ voters — useful for spotting coordinated registrations at the same box.</p>
+        <div id="poBoxTableContainer"></div>
+        <button class="download-btn" id="downloadPoBox">Download full shared-PO-Box list (CSV)</button>
+      </details>
+      <details>
+        <summary>View addresses with 10+ voters (top 50 addresses) &mdash; click "Lookup" to query OpenStreetMap</summary>
+        <p style="font-size:0.85em;color:#94a3b8;margin:8px 0;">
+          OpenStreetMap lookups identify what type of building is at an address (residential, apartment complex, nursing home, etc.). One lookup per click; please wait ~1 second between clicks (OSM rate limit).
+        </p>
+        <div id="overCrowdTableContainer"></div>
+        <button class="download-btn" id="downloadOverCrowd">Download full crowded-address list (CSV)</button>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Column Mapping Detected</h2>
+      <div class="breakdown" id="mappingDisplay"></div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #3b82f6;">
+      <h2>Cross-Compare With Another File &mdash; <span style="font-size:0.7em;color:#94a3b8;">(optional)</span></h2>
+      <p style="font-size:0.9em;color:#b8c5d6;margin-bottom:10px;">
+        Upload a <strong>second voter registry</strong> (e.g. another state's file), or a <strong>death records list</strong> with name + birth year columns. Records that appear in both files will be flagged. Matching uses Full Name + Birth Year (with middle name required for year-only data sources) for the same reason duplicates do.
+      </p>
+      <div class="controls">
+        <div class="control-group">
+          <label for="compareFile">Comparison file (.xlsx, .csv, .txt)</label>
+          <input type="file" id="compareFile" accept=".xlsx,.xls,.csv,.txt,.tsv,.dat,.psv" />
+        </div>
+        <div>
+          <button id="compareBtn" disabled>Run Cross-Compare</button>
+        </div>
+      </div>
+      <div class="progress" id="compareProgress"><div class="progress-bar" id="compareProgressBar"></div></div>
+      <div id="compareStatus"></div>
+      <div id="compareResults" class="hidden" style="margin-top:14px;">
+        <div class="breakdown">
+          <div class="breakdown-row"><span class="key">Records in comparison file</span><span class="val" id="compareTotal">0</span></div>
+          <div class="breakdown-row"><span class="key">Cross-file matches (likely same person registered twice or on a death list)</span><span class="val" id="compareMatches">0</span></div>
+        </div>
+        <details open>
+          <summary>View matched records (up to 100)</summary>
+          <div id="compareTableContainer"></div>
+          <button class="download-btn" id="downloadCompare">Download full cross-match list (CSV)</button>
+        </details>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  <div style="max-width:900px; margin:0 auto; padding:0 16px;">
+    <p style="font-weight:700; color:#f8d568; margin-bottom:8px;">Disclaimer</p>
+    <p style="line-height:1.55; color:#94a3b8;">
+      Claro Vero only analyzes data uploaded by the user. It does not verify, confirm, or prove any claim of voter fraud, ineligibility, or wrongdoing. The flags produced by this tool are statistical signals derived from name, date-of-birth, and address fields; they can include false positives caused by common names, shared family households, recently moved voters, data-entry errors, or other benign explanations. Further investigation is required into any individual record before drawing any conclusion or taking action. Use the downloadable lists as a starting point for inquiry with your Secretary of State or local election authority, not as proof of misconduct.
+    </p>
+    <p style="margin-top:10px; color:#6b7280; font-size:0.85em;">
+      Claro Vero &mdash; By D3 Labs &nbsp;&middot;&nbsp; Eligible-voter estimates from U.S. Census Bureau CVAP (2022 ACS).
+    </p>
+  </div>
+</footer>
+
+<script>
+/* ====== US STATE CITIZEN VOTING AGE POPULATION (CVAP) =========
+   Source: U.S. Census Bureau, 2022 ACS 5-year CVAP estimates.
+   Values are approximate eligible-voter counts (U.S. citizens 18+).
+*/
+const STATE_CVAP = {
+  "Alabama": 3725000, "Alaska": 524000, "Arizona": 5320000, "Arkansas": 2244000,
+  "California": 25940000, "Colorado": 4310000, "Connecticut": 2645000, "Delaware": 745000,
+  "District of Columbia": 525000, "Florida": 15820000, "Georgia": 7390000, "Hawaii": 1010000,
+  "Idaho": 1330000, "Illinois": 9080000, "Indiana": 4970000, "Iowa": 2380000,
+  "Kansas": 2125000, "Kentucky": 3370000, "Louisiana": 3370000, "Maine": 1095000,
+  "Maryland": 4290000, "Massachusetts": 5005000, "Michigan": 7510000, "Minnesota": 4130000,
+  "Mississippi": 2160000, "Missouri": 4615000, "Montana": 825000, "Nebraska": 1370000,
+  "Nevada": 2110000, "New Hampshire": 1075000, "New Jersey": 6195000, "New Mexico": 1500000,
+  "New York": 13260000, "North Carolina": 7715000, "North Dakota": 555000, "Ohio": 8780000,
+  "Oklahoma": 2845000, "Oregon": 3185000, "Pennsylvania": 9870000, "Rhode Island": 800000,
+  "South Carolina": 3905000, "South Dakota": 625000, "Tennessee": 5095000, "Texas": 18130000,
+  "Utah": 2125000, "Vermont": 505000, "Virginia": 6155000, "Washington": 5495000,
+  "West Virginia": 1410000, "Wisconsin": 4395000, "Wyoming": 435000
+};
+
+// Populate state dropdown
+const stateSelect = document.getElementById('stateSelect');
+Object.keys(STATE_CVAP).sort().forEach(s => {
+  const opt = document.createElement('option');
+  opt.value = s; opt.textContent = s;
+  stateSelect.appendChild(opt);
+});
+
+const fileInput = document.getElementById('fileInput');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const statusEl = document.getElementById('status');
+const progress = document.getElementById('progress');
+const progressBar = document.getElementById('progressBar');
+
+let uploadedFile = null;
+let compareFile = null;
+
+function setStatus(msg, type='info') {
+  statusEl.textContent = msg;
+  statusEl.className = 'show ' + type;
+}
+function clearStatus() { statusEl.className = ''; statusEl.textContent=''; }
+
+function checkReady() {
+  analyzeBtn.disabled = !(stateSelect.value && uploadedFile);
+}
+stateSelect.addEventListener('change', checkReady);
+fileInput.addEventListener('change', e => {
+  uploadedFile = e.target.files[0] || null;
+  checkReady();
+  if (uploadedFile) setStatus(`File loaded: ${uploadedFile.name} (${(uploadedFile.size/1024).toFixed(1)} KB)`, 'info');
+});
+
+document.getElementById('compareFile').addEventListener('change', e => {
+  compareFile = e.target.files[0] || null;
+  document.getElementById('compareBtn').disabled = !(compareFile && primaryResult);
+});
+
+document.getElementById('compareBtn').addEventListener('click', async () => {
+  if (!compareFile || !primaryResult) return;
+  const cpStatus = document.getElementById('compareStatus');
+  const cpProg = document.getElementById('compareProgress');
+  const cpBar = document.getElementById('compareProgressBar');
+  const cpResults = document.getElementById('compareResults');
+  const setCS = (msg, type = 'info') => { cpStatus.textContent = msg; cpStatus.className = 'show ' + type; };
+  cpResults.classList.add('hidden');
+  cpProg.classList.add('show');
+  cpBar.style.width = '0%';
+  setCS(`Comparing ${(compareFile.size / (1024*1024)).toFixed(1)} MB...`, 'info');
+
+  try {
+    const result = await runCrossCompare(compareFile, primaryResult.matchKeys, (bytes, total) => {
+      const pct = total ? Math.min(99, (bytes / total) * 100) : 0;
+      cpBar.style.width = pct.toFixed(1) + '%';
+      setCS(`Scanning... ${pct.toFixed(0)}% — ${(result && result.totalRows || 0).toLocaleString()} records read`, 'info');
+    });
+    cpBar.style.width = '100%';
+    document.getElementById('compareTotal').textContent = fmt(result.totalRows);
+    document.getElementById('compareMatches').textContent = fmt(result.matches.length);
+
+    // Render matches table
+    const cont = document.getElementById('compareTableContainer');
+    if (!result.matches.length) {
+      cont.innerHTML = '<p style="padding:10px;color:#94a3b8">No cross-file matches found.</p>';
+    } else {
+      const cols = pickDisplayCols(result.headers);
+      let html = '<table><thead><tr>' + cols.map(c => `<th>${escapeHtml(result.headers[c])}</th>`).join('') + '<th>Match Key</th></tr></thead><tbody>';
+      result.matches.slice(0, 100).forEach(d => {
+        html += '<tr>' + cols.map(c => `<td>${escapeHtml(d.row[c])}</td>`).join('') + `<td>${escapeHtml(d.key)}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      cont.innerHTML = html;
+    }
+
+    document.getElementById('downloadCompare').onclick = () => downloadCSV('cross_matches.csv', (result.headers || []).concat(['_MatchKey']), result.matches.map(m => m.row.concat([m.key])));
+
+    cpResults.classList.remove('hidden');
+    let msg = `Found ${result.matches.length.toLocaleString()} matches in ${result.totalRows.toLocaleString()} comparison records.`;
+    if (result.truncated) msg += ' (Sample list capped at 200K; count exact.)';
+    setCS(msg, 'success');
+    setTimeout(() => cpProg.classList.remove('show'), 800);
+  } catch (err) {
+    console.error(err);
+    setCS('Error: ' + (err.message || String(err)), 'error');
+    cpProg.classList.remove('show');
+  }
+});
+
+/* ====== COLUMN AUTODETECTION ====== */
+const FIELD_PATTERNS = {
+  firstName: [/^first[\s_-]*name$/i, /^fname$/i, /^first$/i, /^given[\s_-]*name$/i],
+  lastName:  [/^last[\s_-]*name$/i, /^lname$/i, /^last$/i, /^surname$/i, /^family[\s_-]*name$/i],
+  middleName:[/^middle[\s_-]*name$/i, /^mname$/i, /^middle$/i, /^mi$/i, /^middle[\s_-]*init/i],
+  dob:       [/^dob$/i, /^date[\s_-]*of[\s_-]*birth$/i, /^birth[\s_-]*date$/i, /^birthday$/i, /^birthdate$/i,
+              /^birth[\s_-]*year$/i, /^birthyear$/i, /^year[\s_-]*of[\s_-]*birth$/i, /^yob$/i],
+  voterId:   [/^voter[\s_-]*id$/i, /^reg[\s_-]*num/i, /^registration[\s_-]*num/i, /^state[\s_-]*voter[\s_-]*id/i, /^statevoterid$/i, /^sos[\s_-]*voter/i, /^id$/i],
+  addr1:     [/^residential[\s_-]*addr/i, /^res[\s_-]*addr/i, /^street[\s_-]*addr/i, /^address[\s_-]*1?$/i, /^addr[\s_-]*1?$/i, /^physical[\s_-]*addr/i, /^home[\s_-]*addr/i],
+  addr2:     [/^address[\s_-]*2$/i, /^addr[\s_-]*2$/i, /^unit$/i, /^apt$/i, /^suite$/i],
+  city:      [/^city$/i, /^res[\s_-]*city/i, /^residential[\s_-]*city/i, /^reg[\s_-]*city$/i, /^regcity$/i],
+  zip:       [/^zip$/i, /^postal[\s_-]*code$/i, /^zipcode$/i, /^zip[\s_-]*code$/i, /^res[\s_-]*zip/i, /^reg[\s_-]*zip[\s_-]*code$/i, /^regzipcode$/i, /^reg[\s_-]*zip$/i],
+  // Multi-column address parts (e.g. WA state format)
+  streetNum:  [/^reg[\s_-]*st[\s_-]*num$/i, /^regstnum$/i, /^st[\s_-]*num$/i, /^street[\s_-]*num/i, /^house[\s_-]*num/i, /^addr[\s_-]*num/i],
+  streetFrac: [/^reg[\s_-]*st[\s_-]*frac$/i, /^regstfrac$/i, /^st[\s_-]*frac$/i, /^street[\s_-]*frac/i],
+  streetName: [/^reg[\s_-]*st[\s_-]*name$/i, /^regstname$/i, /^st[\s_-]*name$/i, /^street[\s_-]*name$/i],
+  streetType: [/^reg[\s_-]*st[\s_-]*type$/i, /^regsttype$/i, /^st[\s_-]*type$/i, /^street[\s_-]*type$/i, /^street[\s_-]*suffix/i],
+  preDir:     [/^reg[\s_-]*st[\s_-]*pre[\s_-]*direction$/i, /^regstpredirection$/i, /^pre[\s_-]*direction$/i, /^pre[\s_-]*dir$/i],
+  postDir:    [/^reg[\s_-]*st[\s_-]*post[\s_-]*direction$/i, /^regstpostdirection$/i, /^post[\s_-]*direction$/i, /^post[\s_-]*dir$/i],
+  unitType:   [/^reg[\s_-]*unit[\s_-]*type$/i, /^regunittype$/i, /^unit[\s_-]*type$/i],
+  unitNum:    [/^reg[\s_-]*st[\s_-]*unit[\s_-]*num$/i, /^regstunitnum$/i, /^unit[\s_-]*num$/i, /^unit[\s_-]*number$/i],
+  status:     [/^status[\s_-]*code$/i, /^statuscode$/i, /^voter[\s_-]*status$/i, /^status$/i]
+};
+
+function detectColumns(headers) {
+  const mapping = {};
+  headers.forEach((h, idx) => {
+    if (h == null) return;
+    const hs = String(h).trim();
+    for (const [field, pats] of Object.entries(FIELD_PATTERNS)) {
+      if (mapping[field] != null) continue;
+      if (pats.some(p => p.test(hs))) {
+        mapping[field] = idx;
+        break;
+      }
+    }
+  });
+  // Fallback fuzzy matches
+  headers.forEach((h, idx) => {
+    if (h == null) return;
+    const hs = String(h).trim().toLowerCase();
+    // Skip mailing-address columns when looking for residential address pieces
+    const isMail = hs.startsWith('mail') || hs.includes('mailing');
+    if (mapping.firstName == null && hs.includes('first') && hs.includes('name')) mapping.firstName = idx;
+    if (mapping.lastName == null && hs.includes('last') && hs.includes('name')) mapping.lastName = idx;
+    if (mapping.dob == null && (hs.includes('birth') || hs === 'dob' || hs === 'yob')) mapping.dob = idx;
+    if (mapping.addr1 == null && hs.includes('addr') && !isMail) mapping.addr1 = idx;
+    if (mapping.city == null && (hs === 'city' || (hs.includes('city') && !isMail))) mapping.city = idx;
+    if (mapping.zip == null && hs.includes('zip') && !isMail) mapping.zip = idx;
+    if (mapping.voterId == null && (hs.includes('voter') && hs.includes('id'))) mapping.voterId = idx;
+  });
+  // Detect DOB precision: year-only (e.g. WA's Birthyear) vs full date
+  if (mapping.dob != null) {
+    const hdr = String(headers[mapping.dob]).toLowerCase().trim();
+    mapping.dobIsYearOnly = /year/.test(hdr) && !/date/.test(hdr);
+  }
+  return mapping;
+}
+
+function buildAddress(row, m) {
+  // If a single full-address column exists, use it
+  if (m.addr1 != null) {
+    const v = String(row[m.addr1] == null ? '' : row[m.addr1]).trim();
+    if (v) return v;
+  }
+  // Build from component columns (e.g. WA format)
+  const order = ['streetNum','streetFrac','preDir','streetName','streetType','postDir','unitType','unitNum'];
+  const parts = [];
+  for (const f of order) {
+    if (m[f] != null) {
+      const v = row[m[f]];
+      if (v != null && String(v).trim() !== '') parts.push(String(v).trim());
+    }
+  }
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+function hasAddressColumns(m) {
+  if (m.addr1 != null) return true;
+  return ['streetNum','streetName','streetType','preDir','postDir','unitNum'].some(k => m[k] != null);
+}
+
+/* ====== DELIMITED-TEXT STREAMING PARSER (CSV / TSV / PSV / pipe / etc.) ====== */
+function detectDelimiter(sample) {
+  const candidates = ['|', '\t', ',', ';'];
+  let best = ',', bestCount = 0;
+  for (const c of candidates) {
+    const cnt = (sample.match(new RegExp(c === '\t' ? '\\t' : '\\' + c, 'g')) || []).length;
+    if (cnt > bestCount) { bestCount = cnt; best = c; }
+  }
+  return best;
+}
+
+async function streamParseFile(file, onRow, onProgress) {
+  const stream = file.stream().pipeThrough(new TextDecoderStream('utf-8'));
+  const reader = stream.getReader();
+
+  let delim = null;
+  let quotesEnabled = false;
+  let prebuf = '';
+  let curRow = [];
+  let field = '';
+  let inQuote = false;
+  let bomCheckDone = false;
+  let bytesRead = 0;
+  let lastYield = performance.now();
+  const totalBytes = file.size || 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      let chunk = value;
+      bytesRead += chunk.length;
+
+      if (!bomCheckDone) {
+        if (chunk.length > 0 && chunk.charCodeAt(0) === 0xFEFF) chunk = chunk.slice(1);
+        bomCheckDone = true;
+      }
+
+      // Detect delimiter from the first line of the file
+      if (delim === null) {
+        prebuf += chunk;
+        const nlIdx = prebuf.indexOf('\n');
+        if (nlIdx >= 0) {
+          delim = detectDelimiter(prebuf.slice(0, nlIdx));
+          quotesEnabled = (delim === ',' || delim === ';');
+          chunk = prebuf;
+          prebuf = '';
+        } else if (prebuf.length > 200000) {
+          delim = detectDelimiter(prebuf);
+          quotesEnabled = (delim === ',' || delim === ';');
+          chunk = prebuf;
+          prebuf = '';
+        } else {
+          continue;
+        }
+      }
+
+      // Tight char-by-char loop — handles row/field boundaries across chunks
+      for (let i = 0; i < chunk.length; i++) {
+        const ch = chunk[i];
+        if (inQuote) {
+          if (ch === '"') {
+            if (i + 1 < chunk.length && chunk[i + 1] === '"') { field += '"'; i++; }
+            else inQuote = false;
+          } else field += ch;
+        } else {
+          if (quotesEnabled && ch === '"' && field === '') inQuote = true;
+          else if (ch === delim) { curRow.push(field === '' ? null : field); field = ''; }
+          else if (ch === '\r') { /* swallow */ }
+          else if (ch === '\n') {
+            curRow.push(field === '' ? null : field);
+            onRow(curRow);
+            curRow = []; field = '';
+          } else field += ch;
+        }
+      }
+
+      // Periodically yield to the UI thread + report progress
+      const now = performance.now();
+      if (now - lastYield > 250) {
+        lastYield = now;
+        if (onProgress) onProgress(bytesRead, totalBytes);
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    // Final flush
+    if (field !== '' || curRow.length) {
+      curRow.push(field === '' ? null : field);
+      onRow(curRow);
+    }
+    if (onProgress) onProgress(totalBytes || bytesRead, totalBytes || bytesRead);
+  } finally {
+    try { reader.releaseLock(); } catch (e) {}
+  }
+}
+
+/* ====== HELPERS ====== */
+function parseDate(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  if (typeof v === 'number') {
+    // Excel serial date
+    const d = new Date((v - 25569) * 86400 * 1000);
+    return isNaN(d) ? null : d;
+  }
+  const s = String(v).trim();
+  if (!s) return null;
+  const d = new Date(s);
+  if (!isNaN(d)) return d;
+  // Try MM/DD/YYYY
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if (m) {
+    let yr = parseInt(m[3]);
+    if (yr < 100) yr += yr < 30 ? 2000 : 1900;
+    const dd = new Date(yr, parseInt(m[1])-1, parseInt(m[2]));
+    return isNaN(dd) ? null : dd;
+  }
+  return null;
+}
+
+function ageFromDOB(dob, ref=new Date()) {
+  if (!dob) return null;
+  let age = ref.getFullYear() - dob.getFullYear();
+  const m = ref.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && ref.getDate() < dob.getDate())) age--;
+  return age;
+}
+
+function normStr(s) {
+  if (s == null) return '';
+  return String(s).trim().toUpperCase().replace(/\s+/g, ' ');
+}
+function normAddr(s) {
+  if (s == null) return '';
+  return String(s).trim().toUpperCase()
+    .replace(/[.,#]/g, '')
+    .replace(/\bSTREET\b/g, 'ST')
+    .replace(/\bAVENUE\b/g, 'AVE')
+    .replace(/\bROAD\b/g, 'RD')
+    .replace(/\bDRIVE\b/g, 'DR')
+    .replace(/\bBOULEVARD\b/g, 'BLVD')
+    .replace(/\bLANE\b/g, 'LN')
+    .replace(/\bPLACE\b/g, 'PL')
+    .replace(/\bCOURT\b/g, 'CT')
+    .replace(/\bAPARTMENT\b/g, 'APT')
+    .replace(/\bSUITE\b/g, 'STE')
+    .replace(/\bUNIT\b/g, 'UNIT')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* ====== NON-RESIDENTIAL ADDRESS DETECTION ====== */
+// NOTE: PO Boxes are intentionally NOT in this list — many legitimate rural voters
+// use PO Boxes for mail. Instead we count shared PO Boxes separately and flag any
+// PO Box with 3+ registered voters as Possibly Ineligible (see extractPOBox below).
+const NON_RES_PATTERNS = [
+  /\bGENERAL\s*DELIVERY\b/i,
+  /\bRURAL\s*ROUTE\b/i,
+  /\bHOTEL\b/i, /\bMOTEL\b/i, /\bINN\b/i, /\bLODGE\b/i,
+  /\bHOSPITAL\b/i, /\bCLINIC\b/i, /\bMEDICAL\s*CENTER\b/i,
+  /\bPRISON\b/i, /\bJAIL\b/i, /\bCORRECTIONAL\b/i, /\bPENITENTIARY\b/i, /\bDETENTION\b/i,
+  /\bSHELTER\b/i, /\bMISSION\b/i,
+  /\bUNIVERSITY\b/i, /\bCOLLEGE\b/i, /\bDORM/i, /\bRESIDENCE\s*HALL\b/i,
+  /\bMAILBOX\s*STORE\b/i, /\bUPS\s*STORE\b/i,
+  /\bLLC\b/i, /\bINC\.?\b/i, /\bCORP\.?\b/i, /\bL\.?L\.?C\.?\b/i,
+  /\bCEMETERY\b/i, /\bCHURCH\b/i, /\bTEMPLE\b/i,
+  /\bWAREHOUSE\b/i, /\bSTORAGE\b/i,
+  /\bGAS\s*STATION\b/i, /\bPARKING\s*LOT\b/i,
+  /\bNURSING\s*HOME\b/i, /\bASSISTED\s*LIVING\b/i, /\bRETIREMENT\s*COMMUNITY\b/i,
+  /\bCITY\s*HALL\b/i, /\bCOURTHOUSE\b/i, /\bDMV\b/i, /\bPOST\s*OFFICE\b/i,
+  /\bSCHOOL\b/i, /\bACADEMY\b/i,
+  /\bGYM\b/i, /\bRESTAURANT\b/i, /\bCAFE\b/i, /\bSTORE\b/i,
+  /\bUNDELIVERABLE\b/i, /\bVACANT\b/i, /\bNON[\s-]*RESIDENTIAL\b/i
+];
+
+function isNonResidential(addr) {
+  if (!addr) return false;
+  const s = String(addr).trim();
+  if (!s) return false;
+  // PO Boxes are now counted separately — don't treat them as non-residential
+  if (extractPOBox(s)) return false;
+  if (NON_RES_PATTERNS.some(p => p.test(s))) return true;
+  // No street number at all (just words, length > 4) — likely non-residential
+  if (s.length > 4 && !/\d/.test(s)) return true;
+  return false;
+}
+
+// Returns a canonical PO Box key (e.g. "POBOX-104"), or null if not a PO Box.
+function extractPOBox(addr) {
+  if (!addr) return null;
+  const s = String(addr).toUpperCase();
+  const m = s.match(/(?:P\.?\s*O\.?\s*BOX|POST\s*OFFICE\s*BOX|PMB)\s*#?\s*([A-Z0-9-]+)/);
+  return m ? 'POBOX-' + m[1] : null;
+}
+
+// Detects addresses that are non-existent / placeholders / junk data —
+// e.g. "UNKNOWN", "N/A", just digits with no street, just symbols, etc.
+// These are treated as Factually Ineligible (cannot be a valid residence).
+const INVALID_ADDR_PATTERNS = [
+  /\b(UNKNOWN|UNDISCLOSED|CONFIDENTIAL|REFUSED|DECLINED|HOMELESS|TRANSIENT|VAGRANT|NOMADIC)\b/i,
+  /\bNO\s*(VALID\s*|PHYSICAL\s*|FIXED\s*|KNOWN\s*)?ADDRESS\b/i,
+  /\bINVALID\s*ADDRESS\b/i,
+  /\bADDRESS\s*(UNKNOWN|WITHHELD|REDACTED|REMOVED)\b/i,
+  /\bDO\s*NOT\s*(MAIL|CONTACT)\b/i,
+  /^\s*(BLANK|EMPTY|MISSING)\s*$/i,
+  /\b(BLANK|EMPTY|MISSING)\s+(ADDRESS|DATA|FIELD|INFO|VALUE|RECORD|ENTRY)\b/i,
+  /\b(ADDRESS|DATA|FIELD)\s+(IS\s+)?(BLANK|EMPTY|MISSING)\b/i,
+  /\bUNDELIVERABLE\b/i,
+  /\b(XXXX+|ZZZZ+|XYZ|ASDF|QWERTY|TEST\s*ADDRESS)\b/i
+];
+
+function isInvalidAddress(addr) {
+  if (!addr) return false; // empty rows aren't counted at all
+  const s = String(addr).trim();
+  if (!s) return false;
+  // Just symbols / punctuation / whitespace
+  if (/^[?\-_*\s.,!#~`'"\\\/|+=:;<>(){}\[\]]+$/.test(s)) return true;
+  // N/A, NULL, NONE, NIL as a complete value
+  if (/^\s*(N\.?\s*A\.?|NULL|NONE|NIL|N\/A|UNK)\s*$/i.test(s)) return true;
+  // Just digits, no street name (e.g. "1399" alone, with no name detected)
+  if (/^\s*\d+\s*$/.test(s)) return true;
+  // Single direction letter or extremely short junk ("N", "S", "X", "AA")
+  if (s.length < 4 && !/\d/.test(s)) return true;
+  // Pattern matches
+  if (INVALID_ADDR_PATTERNS.some(p => p.test(s))) return true;
+  return false;
+}
+
+/* ====== STREAMING ANALYZER ====== */
+function createAnalyzer() {
+  const state = {
+    headers: null,
+    mapping: null,
+    totalRows: 0,
+    now: new Date(),
+    idSet: new Set(),
+    // For name+DOB matching: store the first occurrence's normalized address so we can
+    // tier subsequent matches as "same address" (confirmed) vs "different address" (name collision)
+    nameDobFirstAddr: new Map(),
+    duplicates: [],       // high-confidence: voter ID match OR name+DOB+same-address
+    collisions: [],       // low-confidence: name+DOB only, different addresses
+    ageFlags: [],
+    nonResRows: [],
+    addrCounts: new Map(),
+    addrSamples: new Map(),   // one original (unnormalized) address sample per addr key — used for OSM lookups
+    poBoxCounts: new Map(),   // POBOX-XXX -> [rowIdxs] across the file
+    allPoBoxIdxs: new Set(),  // every voter using a PO Box (all are Invalid Registration)
+    poBoxRows: [],            // sampled rows for display/CSV
+    maxPoBoxRows: 500000,
+    invalidAddrIdxs: new Set(),
+    invalidAddrRows: [],
+    maxInvalidAddrRows: 500000,
+    crossKeys: new Set(),     // fn|mn|ln|year — unified key for cross-file comparison (independent of DOB precision)
+    nonResIdxs: new Set(),
+    dupIdxs: new Set(),         // counted in Factually Ineligible
+    collisionIdxs: new Set(),   // NOT counted — informational only
+    ageIdxs: new Set(),
+    maxDupRows: 200000,
+    maxCollisionRows: 500000,
+    maxNonResRows: 500000,
+    maxAgeRows: 100000,
+    truncated: { dup: false, collision: false, nonRes: false, age: false, poBox: false, invalidAddr: false }
+  };
+
+  function feedRow(rawRow) {
+    if (!rawRow || rawRow.length === 0) return;
+    let allEmpty = true;
+    for (const c of rawRow) { if (c != null && String(c).trim() !== '') { allEmpty = false; break; } }
+    if (allEmpty) return;
+
+    if (state.headers === null) {
+      state.headers = rawRow.map(h => h == null ? '' : String(h));
+      state.mapping = detectColumns(state.headers);
+      return;
+    }
+
+    const idx = state.totalRows;
+    state.totalRows++;
+    const r = rawRow;
+    const m = state.mapping;
+
+    const fn = m.firstName != null ? normStr(r[m.firstName]) : '';
+    const mn = m.middleName != null ? normStr(r[m.middleName]) : '';
+    const ln = m.lastName != null ? normStr(r[m.lastName]) : '';
+    const dobRaw = m.dob != null ? r[m.dob] : null;
+    const dob = parseDate(dobRaw);
+    const id = m.voterId != null ? normStr(r[m.voterId]) : '';
+    const addr1 = buildAddress(r, m);
+    const city = m.city != null ? r[m.city] : '';
+    const zip = m.zip != null ? r[m.zip] : '';
+
+    // Age > 115
+    if (dob) {
+      const age = ageFromDOB(dob, state.now);
+      if (age != null && age > 115) {
+        state.ageIdxs.add(idx);
+        if (state.ageFlags.length < state.maxAgeRows) {
+          state.ageFlags.push({ idx, row: r.slice(), age, dob: dob.toISOString().slice(0,10) });
+        } else state.truncated.age = true;
+      }
+    }
+
+    // Duplicate by Voter ID
+    if (id) {
+      if (state.idSet.has(id)) {
+        state.dupIdxs.add(idx);
+        if (state.duplicates.length < state.maxDupRows) {
+          state.duplicates.push({ idx, row: r.slice(), reason: 'Duplicate Voter ID: ' + id, key: id });
+        } else state.truncated.dup = true;
+      } else state.idSet.add(id);
+    }
+
+    // Unified cross-compare key (always year-only, with middle name required)
+    if (fn && mn && ln && dob) {
+      state.crossKeys.add(fn + '|' + mn + '|' + ln + '|' + dob.getFullYear());
+    }
+
+    // Duplicate by Name + DOB — tiered by whether the address also matches.
+    //   * Same name + DOB + same address  →  Confirmed duplicate (counted)
+    //   * Same name + DOB + different address  →  Name collision (informational only)
+    // For year-only DOB sources (e.g. WA Birthyear), we additionally require a
+    // middle-name match because first+last+year alone is too noisy for common names.
+    let nameDobKey = null;
+    let nameDobReason = null;
+    if (m.dobIsYearOnly) {
+      if (fn && mn && ln && dob) {
+        nameDobKey = fn + '|' + mn + '|' + ln + '|' + dob.getFullYear();
+        nameDobReason = 'Same Full Name + Birth Year';
+      }
+    } else if (fn && ln && dob) {
+      nameDobKey = fn + '|' + ln + '|' + dob.toISOString().slice(0,10);
+      nameDobReason = 'Same Name + DOB';
+    }
+    if (nameDobKey) {
+      const curAddr = normAddr(addr1);
+      if (state.nameDobFirstAddr.has(nameDobKey)) {
+        const firstAddr = state.nameDobFirstAddr.get(nameDobKey);
+        const sameAddr = !!curAddr && !!firstAddr && curAddr === firstAddr;
+        if (sameAddr) {
+          state.dupIdxs.add(idx);
+          if (state.duplicates.length < state.maxDupRows) {
+            state.duplicates.push({ idx, row: r.slice(), reason: nameDobReason + ' + same address', key: nameDobKey });
+          } else state.truncated.dup = true;
+        } else {
+          state.collisionIdxs.add(idx);
+          if (state.collisions.length < state.maxCollisionRows) {
+            state.collisions.push({ idx, row: r.slice(), reason: nameDobReason + ' (different address — likely name collision)', key: nameDobKey });
+          } else state.truncated.collision = true;
+        }
+      } else {
+        state.nameDobFirstAddr.set(nameDobKey, curAddr);
+      }
+    }
+
+    // PO Box check (takes priority over non-residential — legitimate rural addresses use them)
+    const addr2Str = m.addr2 != null ? String(r[m.addr2] || '').trim() : '';
+    const combined = (addr1 + ' ' + addr2Str).trim();
+    const poBoxKey = extractPOBox(combined);
+    if (poBoxKey) {
+      // Every PO Box voter is flagged as Invalid Registration (no state allows
+      // a PO Box as the residential address on voter registration).
+      state.allPoBoxIdxs.add(idx);
+      if (state.poBoxRows.length < state.maxPoBoxRows) {
+        state.poBoxRows.push({ idx, row: r.slice(), address: combined, poBox: poBoxKey });
+      } else state.truncated.poBox = true;
+      // Also track concentration: same PO Box + city + zip shared by multiple voters
+      const fullPoBoxKey = poBoxKey + '|' + normStr(city) + '|' + normStr(zip);
+      let arr = state.poBoxCounts.get(fullPoBoxKey);
+      if (!arr) { arr = []; state.poBoxCounts.set(fullPoBoxKey, arr); }
+      arr.push(idx);
+    } else if (combined && isInvalidAddress(combined)) {
+      // Non-existent / placeholder / junk address → Factually Ineligible
+      state.invalidAddrIdxs.add(idx);
+      if (state.invalidAddrRows.length < state.maxInvalidAddrRows) {
+        state.invalidAddrRows.push({ idx, row: r.slice(), address: combined });
+      } else state.truncated.invalidAddr = true;
+    } else if (combined && isNonResidential(combined)) {
+      // Non-residential (excluding PO Boxes)
+      state.nonResIdxs.add(idx);
+      if (state.nonResRows.length < state.maxNonResRows) {
+        state.nonResRows.push({ idx, row: r.slice(), address: combined });
+      } else state.truncated.nonRes = true;
+    }
+
+    // Aggregate by full physical address for crowding detection (>= 10 per address).
+    // We skip PO Boxes here so PO-Box crowding is counted in its own bucket only.
+    if (!poBoxKey) {
+      const addrKey = normAddr(addr1) + '|' + normStr(city) + '|' + normStr(zip);
+      if (addrKey.replace(/\|/g,'').trim()) {
+        let arr = state.addrCounts.get(addrKey);
+        if (!arr) {
+          arr = [];
+          state.addrCounts.set(addrKey, arr);
+          // Keep one original (unnormalized) sample per key for OSM lookups
+          state.addrSamples.set(addrKey, { addr: String(addr1 || '').trim(), city: String(city || '').trim(), zip: String(zip || '').trim() });
+        }
+        arr.push(idx);
+      }
+    }
+  }
+
+  function finalize() {
+    const ADDR_CROWD_THRESHOLD = 10;  // physical addresses with 10+ voters
+    const POBOX_SHARED_THRESHOLD = 3; // PO Boxes shared by 3+ voters
+
+    const overcrowded = [];
+    const overcrowdedRowIdxs = new Set();
+    for (const [key, idxs] of state.addrCounts.entries()) {
+      if (idxs.length >= ADDR_CROWD_THRESHOLD) {
+        const sample = state.addrSamples.get(key) || { addr: '', city: '', zip: '' };
+        overcrowded.push({ key, count: idxs.length, rowIdxs: idxs, sample });
+        for (const i of idxs) overcrowdedRowIdxs.add(i);
+      }
+    }
+    overcrowded.sort((a,b) => b.count - a.count);
+
+    // Concentration of voters at a single PO Box (informational sub-detail)
+    const sharedPoBoxes = [];
+    for (const [key, idxs] of state.poBoxCounts.entries()) {
+      if (idxs.length >= POBOX_SHARED_THRESHOLD) {
+        sharedPoBoxes.push({ key, count: idxs.length, rowIdxs: idxs });
+      }
+    }
+    sharedPoBoxes.sort((a,b) => b.count - a.count);
+
+    // Factually Ineligible includes: duplicates, age > 115, PO Box residential,
+    // and invalid/non-existent addresses.
+    const factualIdxs = new Set();
+    state.dupIdxs.forEach(i => factualIdxs.add(i));
+    state.ageIdxs.forEach(i => factualIdxs.add(i));
+    state.allPoBoxIdxs.forEach(i => factualIdxs.add(i));
+    state.invalidAddrIdxs.forEach(i => factualIdxs.add(i));
+
+    const possiblyIdxs = new Set();
+    state.nonResIdxs.forEach(i => possiblyIdxs.add(i));
+    overcrowdedRowIdxs.forEach(i => possiblyIdxs.add(i));
+    factualIdxs.forEach(i => possiblyIdxs.delete(i));
+
+    return {
+      duplicates: state.duplicates,
+      collisions: state.collisions,
+      collisionCount: state.collisionIdxs.size,
+      ageFlags: state.ageFlags,
+      nonResRows: state.nonResRows,
+      overcrowded,
+      overcrowdedRowIdxs,
+      sharedPoBoxes,
+      invalidRegRows: state.poBoxRows,
+      invalidRegCount: state.allPoBoxIdxs.size,
+      invalidAddrRows: state.invalidAddrRows,
+      invalidAddrCount: state.invalidAddrIdxs.size,
+      factualCount: factualIdxs.size,
+      possiblyCount: possiblyIdxs.size,
+      totalRows: state.totalRows,
+      headers: state.headers,
+      mapping: state.mapping,
+      truncated: state.truncated,
+      addrCounts: state.addrCounts,
+      matchKeys: state.crossKeys  // Set of fn|mn|ln|year for cross-file matching
+    };
+  }
+
+  return { feedRow, finalize, getState: () => state };
+}
+
+/* ====== MAIN ANALYSIS ====== */
+analyzeBtn.addEventListener('click', async () => {
+  if (!uploadedFile || !stateSelect.value) return;
+  clearStatus();
+  document.getElementById('results').classList.add('hidden');
+  progress.classList.add('show');
+  progressBar.style.width = '0%';
+
+  const sizeMB = (uploadedFile.size / (1024*1024)).toFixed(1);
+  setStatus(`Loading ${sizeMB} MB... Large files may take a few minutes.`, 'info');
+
+  try {
+    const name = uploadedFile.name.toLowerCase();
+    const isText = /\.(txt|tsv|csv|dat|psv)$/i.test(name);
+    const analyzer = createAnalyzer();
+
+    if (isText) {
+      // Stream the file directly, feeding rows to the analyzer as they arrive
+      await streamParseFile(uploadedFile, analyzer.feedRow, (bytes, total) => {
+        const pct = total ? Math.min(99, (bytes / total) * 100) : 0;
+        progressBar.style.width = pct.toFixed(1) + '%';
+        const st = analyzer.getState();
+        setStatus(`Parsing... ${st.totalRows.toLocaleString()} records read (${pct.toFixed(0)}%)`, 'info');
+      });
+    } else {
+      // Excel path — load whole workbook, then feed rows
+      setStatus('Reading Excel file...', 'info');
+      progressBar.style.width = '15%';
+      const data = await uploadedFile.arrayBuffer();
+      progressBar.style.width = '35%';
+      const wb = XLSX.read(data, { type: 'array', cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: false });
+      progressBar.style.width = '55%';
+      let last = performance.now();
+      for (let i = 0; i < rows.length; i++) {
+        analyzer.feedRow(rows[i]);
+        if ((i & 4095) === 0) {
+          const now = performance.now();
+          if (now - last > 200) {
+            last = now;
+            const pct = 55 + Math.min(40, (i / rows.length) * 40);
+            progressBar.style.width = pct.toFixed(0) + '%';
+            setStatus(`Analyzing... ${i.toLocaleString()} / ${rows.length.toLocaleString()} records`, 'info');
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+      }
+    }
+
+    progressBar.style.width = '100%';
+    setStatus('Finalizing results...', 'info');
+    await new Promise(r => setTimeout(r, 0));
+
+    const result = analyzer.finalize();
+    if (!result.headers || result.totalRows === 0) {
+      throw new Error('No data rows found in file. Confirm the file has a header row followed by voter records.');
+    }
+
+    renderResults(result, result.headers, result.mapping, result.totalRows);
+    let msg = `Analysis complete: ${result.totalRows.toLocaleString()} records processed.`;
+    if (result.truncated.dup || result.truncated.collision || result.truncated.nonRes || result.truncated.age) {
+      msg += ' (Sample lists capped to bound memory; counts are exact.)';
+    }
+    setStatus(msg, 'success');
+    document.getElementById('results').classList.remove('hidden');
+    setTimeout(() => progress.classList.remove('show'), 800);
+
+  } catch (err) {
+    console.error(err);
+    setStatus('Error: ' + (err.message || String(err)), 'error');
+    progress.classList.remove('show');
+  }
+});
+
+/* ====== STATE FOR CROSS-COMPARE ====== */
+let primaryResult = null; // stash after main analysis so cross-compare can use the match keys
+
+/* ====== OPENSTREETMAP ADDRESS LOOKUP (rate-limited) ====== */
+let lastNominatimCall = 0;
+async function nominatimLookup(addrStr) {
+  const wait = Math.max(0, 1100 - (Date.now() - lastNominatimCall));
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  lastNominatimCall = Date.now();
+  const url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&extratags=1&limit=1&q=' + encodeURIComponent(addrStr);
+  try {
+    const r = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (!data.length) return { found: false };
+    return { found: true, raw: data[0] };
+  } catch (e) {
+    return { found: false, error: e.message };
+  }
+}
+
+function describeOSMResult(item) {
+  if (!item) return 'No match found';
+  const tags = item.extratags || {};
+  const cls = item.class || '';
+  const type = item.type || '';
+  const building = tags.building || '';
+  const amenity = tags.amenity || '';
+  const name = (tags.name || '').toLowerCase();
+  if (amenity === 'nursing_home' || tags.social_facility === 'nursing_home' || /nursing/.test(name)) return 'Nursing home';
+  if (amenity === 'social_facility' || /retirement|senior|elder|assisted/.test(name)) return 'Retirement / senior facility';
+  if (amenity === 'hospital') return 'Hospital';
+  if (amenity === 'prison') return 'Prison / correctional facility';
+  if (amenity === 'school' || amenity === 'kindergarten') return 'School';
+  if (amenity === 'university' || amenity === 'college') return 'University / college';
+  if (cls === 'tourism' && (type === 'hotel' || type === 'motel' || type === 'hostel')) return 'Hotel / motel';
+  if (building === 'apartments') return 'Apartment building';
+  if (building === 'dormitory') return 'Dormitory';
+  if (building === 'house' || building === 'detached' || building === 'residential' || building === 'semidetached_house') return 'Single residence';
+  if (building === 'commercial' || building === 'retail' || building === 'office' || building === 'industrial') return 'Commercial / office building';
+  if (cls === 'place' && (type === 'house' || type === 'residential')) return 'Single residence';
+  const parts = [cls, type, building, amenity].filter(Boolean);
+  return parts.length ? parts.join(' / ') : (item.display_name || 'Unknown');
+}
+
+window.doOSMLookup = async function(rowIdx, addr) {
+  const cell = document.getElementById('osm-result-' + rowIdx);
+  if (cell) cell.innerHTML = '<span style="color:#f8d568;">Looking up…</span>';
+  const res = await nominatimLookup(addr);
+  if (!cell) return;
+  if (res.error) { cell.innerHTML = '<span style="color:#ef4444;">Error: ' + escapeHtml(res.error) + '</span>'; return; }
+  if (!res.found) { cell.innerHTML = '<span style="color:#94a3b8;">Not found in OSM</span>'; return; }
+  cell.innerHTML = '<span style="color:#22c55e;">' + escapeHtml(describeOSMResult(res.raw)) + '</span>';
+};
+
+/* ====== CROSS-COMPARE ENGINE ====== */
+async function runCrossCompare(file, primaryKeys, onProgress) {
+  let headers = null, mapping = null, totalRows = 0;
+  const matches = [];
+  const maxMatches = 200000;
+  let truncated = false;
+
+  function handleRow(r) {
+    if (!r || r.length === 0) return;
+    let allEmpty = true;
+    for (const c of r) { if (c != null && String(c).trim() !== '') { allEmpty = false; break; } }
+    if (allEmpty) return;
+    if (headers === null) { headers = r.map(h => h == null ? '' : String(h)); mapping = detectColumns(headers); return; }
+    totalRows++;
+    const m = mapping;
+    const fn = m.firstName != null ? normStr(r[m.firstName]) : '';
+    const mn = m.middleName != null ? normStr(r[m.middleName]) : '';
+    const ln = m.lastName != null ? normStr(r[m.lastName]) : '';
+    const dobRaw = m.dob != null ? r[m.dob] : null;
+    const dob = parseDate(dobRaw);
+    if (fn && mn && ln && dob) {
+      const key = fn + '|' + mn + '|' + ln + '|' + dob.getFullYear();
+      if (primaryKeys.has(key)) {
+        if (matches.length < maxMatches) matches.push({ row: r.slice(), key });
+        else truncated = true;
+      }
+    }
+  }
+
+  const nm = file.name.toLowerCase();
+  const isText = /\.(txt|tsv|csv|dat|psv)$/i.test(nm);
+  if (isText) {
+    await streamParseFile(file, handleRow, onProgress);
+  } else {
+    const data = await file.arrayBuffer();
+    const wb = XLSX.read(data, { type: 'array', cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: false });
+    for (let i = 0; i < rows.length; i++) {
+      handleRow(rows[i]);
+      if ((i & 4095) === 0) { if (onProgress) onProgress(i, rows.length); await new Promise(r => setTimeout(r, 0)); }
+    }
+  }
+  return { headers, mapping, totalRows, matches, truncated };
+}
+
+/* ====== RENDERING ====== */
+function fmt(n) { return n.toLocaleString(); }
+
+function renderResults(r, headers, mapping, totalRows) {
+  const state = stateSelect.value;
+  const cvap = STATE_CVAP[state];
+  document.getElementById('eligibleCount').textContent = fmt(cvap);
+  document.getElementById('eligibleSub').textContent = `${state} — U.S. citizens age 18+ (2022 CVAP)`;
+  document.getElementById('registeredCount').textContent = fmt(totalRows);
+  const regPct = ((totalRows / cvap) * 100).toFixed(1);
+  document.getElementById('registeredSub').textContent = `${regPct}% of eligible population`;
+
+  document.getElementById('dupCount').textContent = fmt(r.duplicates.length);
+  document.getElementById('ageCount').textContent = fmt(r.ageFlags.length);
+  document.getElementById('invalidRegCount').textContent = fmt(r.invalidRegCount || 0);
+  document.getElementById('invalidRegBreakdown').textContent = fmt(r.invalidRegCount || 0);
+  document.getElementById('invalidAddrBreakdown').textContent = fmt(r.invalidAddrCount || 0);
+  document.getElementById('factualCount').textContent = fmt(r.factualCount);
+
+  document.getElementById('collisionCount').textContent = fmt(r.collisionCount || 0);
+
+  document.getElementById('nonResCount').textContent = fmt(r.nonResRows.length);
+  document.getElementById('overCrowdCount').textContent = fmt(r.overcrowdedRowIdxs.size);
+  document.getElementById('possiblyCount').textContent = fmt(r.possiblyCount);
+
+  // Stash for cross-compare
+  primaryResult = r;
+  document.getElementById('compareBtn').disabled = !compareFile;
+
+  const total = r.factualCount + r.possiblyCount;
+  document.getElementById('totalCount').textContent = fmt(total);
+  document.getElementById('totalPct').textContent = `${((total / totalRows) * 100).toFixed(2)}% of registration`;
+
+  // Mapping display
+  const mapEl = document.getElementById('mappingDisplay');
+  mapEl.innerHTML = '';
+  const FIELD_LABELS = {
+    firstName: 'First Name', lastName: 'Last Name', middleName: 'Middle Name',
+    dob: 'Date of Birth / Birth Year', voterId: 'Voter ID',
+    addr1: 'Residential Address (single column)',
+    streetNum: 'Street Number', streetFrac: 'Street Fraction',
+    preDir: 'Pre-Direction', streetName: 'Street Name', streetType: 'Street Type', postDir: 'Post-Direction',
+    unitType: 'Unit Type', unitNum: 'Unit Number',
+    addr2: 'Address Line 2', city: 'City', zip: 'ZIP', status: 'Status'
+  };
+  Object.entries(FIELD_LABELS).forEach(([k, lbl]) => {
+    const row = document.createElement('div');
+    row.className = 'breakdown-row';
+    const col = mapping[k] != null ? headers[mapping[k]] : '(not detected)';
+    row.innerHTML = `<span class="key">${lbl}</span><span class="val">${col}</span>`;
+    mapEl.appendChild(row);
+  });
+
+  // Tables
+  renderInvalidRegTable((r.invalidRegRows || []).slice(0, 100), headers);
+  renderInvalidAddrTable((r.invalidAddrRows || []).slice(0, 100), headers);
+  renderDupTable(r.duplicates.slice(0, 100), headers);
+  renderAgeTable(r.ageFlags.slice(0, 100), headers);
+  renderNonResTable(r.nonResRows.slice(0, 100), headers);
+  renderOverCrowdTable(r.overcrowded.slice(0, 50));
+  renderPoBoxTable((r.sharedPoBoxes || []).slice(0, 50));
+  renderCollisionTable((r.collisions || []).slice(0, 100), headers);
+
+  // Download buttons
+  document.getElementById('downloadDup').onclick = () => downloadCSV('confirmed_duplicates.csv', headers.concat(['_Reason']), r.duplicates.map(d => d.row.concat([d.reason])));
+  document.getElementById('downloadAge').onclick = () => downloadCSV('over_age_115.csv', headers.concat(['_Age', '_DOB']), r.ageFlags.map(a => a.row.concat([a.age, a.dob])));
+  document.getElementById('downloadNonRes').onclick = () => downloadCSV('non_residential.csv', headers.concat(['_FlaggedAddress']), r.nonResRows.map(n => n.row.concat([n.address])));
+  document.getElementById('downloadOverCrowd').onclick = () => {
+    const out = [];
+    r.overcrowded.forEach(o => { const s = o.sample || {}; out.push([s.addr || '', s.city || '', s.zip || '', o.count]); });
+    downloadCSV('crowded_addresses.csv', ['Address', 'City', 'ZIP', 'Voter Count'], out);
+  };
+  document.getElementById('downloadPoBox').onclick = () => {
+    const out = [];
+    (r.sharedPoBoxes || []).forEach(o => out.push([o.key, o.count]));
+    downloadCSV('shared_po_boxes.csv', ['PO Box Key (BoxNum | City | ZIP)', 'Voter Count'], out);
+  };
+  document.getElementById('downloadCollision').onclick = () => downloadCSV('name_collisions.csv', headers.concat(['_Reason']), (r.collisions || []).map(c => c.row.concat([c.reason])));
+  document.getElementById('downloadInvalidReg').onclick = () => downloadCSV('invalid_registration.csv', headers.concat(['_FlaggedAddress','_PO_Box']), (r.invalidRegRows || []).map(p => p.row.concat([p.address, p.poBox])));
+  document.getElementById('downloadInvalidAddr').onclick = () => downloadCSV('invalid_addresses.csv', headers.concat(['_FlaggedAddress']), (r.invalidAddrRows || []).map(p => p.row.concat([p.address])));
+
+  // Generate Summary — bundles ALL Factually Ineligible rows into one timestamped CSV
+  document.getElementById('generateSummary').onclick = () => {
+    const ts = new Date();
+    const tsStr = ts.toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const allRows = [];
+    r.duplicates.forEach(d => allRows.push(d.row.concat(['Confirmed Duplicate', d.reason, ts.toISOString()])));
+    r.ageFlags.forEach(a => allRows.push(a.row.concat(['Age > 115', 'Age ' + a.age + ' (DOB ' + a.dob + ')', ts.toISOString()])));
+    (r.invalidRegRows || []).forEach(p => allRows.push(p.row.concat(['Invalid Registration', 'PO Box: ' + p.poBox + ' (addr: ' + p.address + ')', ts.toISOString()])));
+    (r.invalidAddrRows || []).forEach(p => allRows.push(p.row.concat(['Invalid Address', 'Non-existent / placeholder: ' + p.address, ts.toISOString()])));
+    const summaryHeaders = headers.concat(['_FlagCategory', '_FlagReason', '_GeneratedAt']);
+    downloadCSV('factually_ineligible_summary_' + tsStr + '.csv', summaryHeaders, allRows);
+  };
+
+  // Enable Snapshot button now that data is populated
+  const snap = document.getElementById('snapshotBtn');
+  if (snap) snap.disabled = false;
+}
+
+function renderInvalidRegTable(items, headers) {
+  const cont = document.getElementById('invalidRegTableContainer');
+  if (!items.length) { cont.innerHTML = '<p style="padding:10px;color:#94a3b8">No PO Box residential addresses found.</p>'; return; }
+  const cols = pickDisplayCols(headers);
+  let html = '<table><thead><tr>' + cols.map(c => `<th>${headers[c]}</th>`).join('') + '<th>Flagged Address</th></tr></thead><tbody>';
+  items.forEach(d => {
+    html += '<tr>' + cols.map(c => `<td>${escapeHtml(d.row[c])}</td>`).join('') + `<td>${escapeHtml(d.address)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+
+function renderInvalidAddrTable(items, headers) {
+  const cont = document.getElementById('invalidAddrTableContainer');
+  if (!items.length) { cont.innerHTML = '<p style="padding:10px;color:#94a3b8">No obviously invalid / non-existent addresses found.</p>'; return; }
+  const cols = pickDisplayCols(headers);
+  let html = '<table><thead><tr>' + cols.map(c => `<th>${headers[c]}</th>`).join('') + '<th>Flagged Address</th></tr></thead><tbody>';
+  items.forEach(d => {
+    html += '<tr>' + cols.map(c => `<td>${escapeHtml(d.row[c])}</td>`).join('') + `<td>${escapeHtml(d.address)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+
+/* ====== SNAPSHOT (Canvas image of overview stats — no PII) ====== */
+function wrapText(ctx, text, maxWidth) {
+  if (!text) return [];
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? (line + ' ' + w) : w;
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function generateSnapshot() {
+  if (!primaryResult) { alert('Run an analysis first.'); return; }
+  const c = document.createElement('canvas');
+  const W = 1400, H = 980;
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#0a1929');
+  grad.addColorStop(1, '#14253d');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Header band
+  const hg = ctx.createLinearGradient(0, 0, W, 0);
+  hg.addColorStop(0, '#b91c1c'); hg.addColorStop(0.5, '#1e3a8a'); hg.addColorStop(1, '#b91c1c');
+  ctx.fillStyle = hg;
+  ctx.fillRect(0, 0, W, 130);
+  // gold border
+  ctx.fillStyle = '#f8d568';
+  ctx.fillRect(0, 130, W, 4);
+
+  // Title
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 56px Arial, sans-serif';
+  ctx.fillText('CLARO VERO', W / 2, 70);
+  ctx.fillStyle = '#f8d568';
+  ctx.font = 'bold 18px Arial, sans-serif';
+  ctx.fillText('BY D3 LABS', W / 2, 105);
+
+  // Sub-line: state + timestamp
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '20px Arial, sans-serif';
+  const tsLine = (stateSelect.value || 'No state selected') + ' — Generated ' + new Date().toLocaleString();
+  ctx.fillText(tsLine, W / 2, 175);
+
+  // Stats — pull from DOM (numbers only, no PII).
+  // Sub-text reads from the page sub-labels where they are dynamic; static text otherwise.
+  const subOf = id => { const el = document.getElementById(id); return el ? el.textContent : ''; };
+  const stats = [
+    { label: 'Estimated Eligible Voters',          value: document.getElementById('eligibleCount').textContent,   sub: subOf('eligibleSub'),                                     color: '#22c55e' },
+    { label: 'Records on Registration',            value: document.getElementById('registeredCount').textContent, sub: subOf('registeredSub'),                                   color: '#f8d568' },
+    { label: 'Factually Ineligible',               value: document.getElementById('factualCount').textContent,    sub: 'Confirmed duplicates + Age > 115 + Invalid Registration', color: '#ef4444' },
+    { label: 'Invalid Registration (PO Box)',      value: document.getElementById('invalidRegCount').textContent, sub: 'PO Box used as residential address',                     color: '#ef4444' },
+    { label: 'Possibly Ineligible',                value: document.getElementById('possiblyCount').textContent,   sub: 'Non-residential or 10+ at one address',                  color: '#f59e0b' },
+    { label: 'Total Flagged',                      value: document.getElementById('totalCount').textContent,      sub: subOf('totalPct'),                                        color: '#a855f7' }
+  ];
+
+  const startX = 60, startY = 220;
+  const boxW = 420, boxH = 230, gap = 26;
+  stats.forEach((s, i) => {
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const x = startX + col * (boxW + gap);
+    const y = startY + row * (boxH + gap);
+    // box
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(x, y, boxW, boxH);
+    // accent
+    ctx.fillStyle = s.color;
+    ctx.fillRect(x, y, 7, boxH);
+    // label
+    ctx.fillStyle = '#b8c5d6';
+    ctx.font = '20px Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(s.label, x + 28, y + 44);
+    // value (auto-shrink if too long)
+    ctx.fillStyle = '#fff';
+    let fontPx = 60;
+    do { ctx.font = 'bold ' + fontPx + 'px Arial, sans-serif'; fontPx -= 4; } while (ctx.measureText(s.value).width > boxW - 56 && fontPx > 24);
+    ctx.fillText(s.value, x + 28, y + 130);
+    // sub-text (wrap if needed)
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '15px Arial, sans-serif';
+    const lines = wrapText(ctx, s.sub || '', boxW - 56);
+    lines.slice(0, 3).forEach((ln, li) => ctx.fillText(ln, x + 28, y + 165 + li * 20));
+  });
+
+  // Footer disclaimer
+  ctx.fillStyle = '#6b7280';
+  ctx.font = '15px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Statistical analysis only. Further investigation required for any individual record. CVAP data: U.S. Census Bureau, 2022 ACS.', W / 2, H - 28);
+
+  c.toBlob(function(blob) {
+    const a = document.createElement('a');
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    a.href = URL.createObjectURL(blob);
+    a.download = 'claro-vero-snapshot-' + ts + '.png';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }, 'image/png');
+}
+document.getElementById('snapshotBtn').addEventListener('click', generateSnapshot);
+
+function renderCollisionTable(items, headers) {
+  const cont = document.getElementById('collisionTableContainer');
+  if (!items.length) { cont.innerHTML = '<p style="padding:10px;color:#94a3b8">No name collisions found.</p>'; return; }
+  const cols = pickDisplayCols(headers);
+  let html = '<table><thead><tr>' + cols.map(c => `<th>${headers[c]}</th>`).join('') + '<th>Reason</th></tr></thead><tbody>';
+  items.forEach(d => {
+    html += '<tr>' + cols.map(c => `<td>${escapeHtml(d.row[c])}</td>`).join('') + `<td>${escapeHtml(d.reason)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+
+function renderDupTable(items, headers) {
+  const cont = document.getElementById('dupTableContainer');
+  if (!items.length) { cont.innerHTML = '<p style="padding:10px;color:#94a3b8">No duplicates found.</p>'; return; }
+  const cols = pickDisplayCols(headers);
+  let html = '<table><thead><tr>' + cols.map(c => `<th>${headers[c]}</th>`).join('') + '<th>Reason</th></tr></thead><tbody>';
+  items.forEach(d => {
+    html += '<tr>' + cols.map(c => `<td>${escapeHtml(d.row[c])}</td>`).join('') + `<td>${escapeHtml(d.reason)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+function renderAgeTable(items, headers) {
+  const cont = document.getElementById('ageTableContainer');
+  if (!items.length) { cont.innerHTML = '<p style="padding:10px;color:#94a3b8">None found.</p>'; return; }
+  const cols = pickDisplayCols(headers);
+  let html = '<table><thead><tr>' + cols.map(c => `<th>${headers[c]}</th>`).join('') + '<th>Age</th><th>DOB</th></tr></thead><tbody>';
+  items.forEach(d => {
+    html += '<tr>' + cols.map(c => `<td>${escapeHtml(d.row[c])}</td>`).join('') + `<td>${d.age}</td><td>${d.dob}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+function renderNonResTable(items, headers) {
+  const cont = document.getElementById('nonResTableContainer');
+  if (!items.length) { cont.innerHTML = '<p style="padding:10px;color:#94a3b8">None found.</p>'; return; }
+  const cols = pickDisplayCols(headers);
+  let html = '<table><thead><tr>' + cols.map(c => `<th>${headers[c]}</th>`).join('') + '</tr></thead><tbody>';
+  items.forEach(d => {
+    html += '<tr>' + cols.map(c => `<td>${escapeHtml(d.row[c])}</td>`).join('') + '</tr>';
+  });
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+function renderOverCrowdTable(items) {
+  const cont = document.getElementById('overCrowdTableContainer');
+  if (!items.length) { cont.innerHTML = '<p style="padding:10px;color:#94a3b8">No address has 10 or more voters.</p>'; return; }
+  let html = '<table><thead><tr><th>Address</th><th>City</th><th>ZIP</th><th>Voters</th><th>OSM Type</th><th></th></tr></thead><tbody>';
+  items.forEach((o, i) => {
+    const a = o.sample || {};
+    const queryStr = [a.addr, a.city, a.zip, 'USA'].filter(Boolean).join(', ');
+    const safeQuery = queryStr.replace(/"/g, '&quot;').replace(/'/g, "\\'");
+    html += '<tr>' +
+      '<td>' + escapeHtml(a.addr || '') + '</td>' +
+      '<td>' + escapeHtml(a.city || '') + '</td>' +
+      '<td>' + escapeHtml(a.zip || '') + '</td>' +
+      '<td>' + o.count + '</td>' +
+      '<td id="osm-result-' + i + '"><span style="color:#94a3b8;">—</span></td>' +
+      '<td><button class="download-btn" style="font-size:0.75em;padding:5px 10px;" onclick="doOSMLookup(' + i + ", '" + safeQuery + "')\">Lookup</button></td>" +
+      '</tr>';
+  });
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+
+function renderPoBoxTable(items) {
+  const cont = document.getElementById('poBoxTableContainer');
+  if (!items.length) { cont.innerHTML = '<p style="padding:10px;color:#94a3b8">No PO Box is shared by 3+ voters.</p>'; return; }
+  let html = '<table><thead><tr><th>PO Box (Box | City | ZIP)</th><th>Voters</th></tr></thead><tbody>';
+  items.forEach(o => {
+    html += '<tr><td>' + escapeHtml(o.key) + '</td><td>' + o.count + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+
+function pickDisplayCols(headers) {
+  // Show up to first 6 non-empty columns
+  const out = [];
+  for (let i = 0; i < headers.length && out.length < 6; i++) {
+    if (headers[i] && String(headers[i]).trim()) out.push(i);
+  }
+  return out;
+}
+
+function escapeHtml(v) {
+  if (v == null) return '';
+  return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function downloadCSV(filename, headers, rows) {
+  const esc = v => {
+    if (v == null) return '';
+    const s = String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const lines = [headers.map(esc).join(',')];
+  rows.forEach(r => lines.push(r.map(esc).join(',')));
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+</script>
+</body>
+</html>
