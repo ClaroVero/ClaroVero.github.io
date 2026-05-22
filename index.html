@@ -232,7 +232,7 @@
       <div class="control-group">
         <label for="stateSelect">US State</label>
         <select id="stateSelect">
-          <option value="">— Choose a state —</option>
+          <option value="">Choose a state...</option>
         </select>
       </div>
       <div class="control-group">
@@ -252,44 +252,44 @@
     <div class="card">
       <h2 style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
         <span>Overview</span>
-        <button id="snapshotBtn" style="font-size:0.85em; padding:8px 16px;">Snapshot — Download PNG of these stats</button>
+        <button id="snapshotBtn" style="font-size:0.85em; padding:8px 16px;">Snapshot: Download PNG of these stats</button>
       </h2>
       <div class="stats-grid">
         <div class="stat-box eligible">
           <div class="label">Estimated Eligible Voters (State)</div>
-          <div class="value" id="eligibleCount">—</div>
+          <div class="value" id="eligibleCount">...</div>
           <div class="sub" id="eligibleSub">U.S. citizens age 18+ (CVAP est.)</div>
         </div>
         <div class="stat-box">
           <div class="label">Records on Registration</div>
-          <div class="value" id="registeredCount">—</div>
+          <div class="value" id="registeredCount">...</div>
           <div class="sub" id="registeredSub">Total rows imported</div>
         </div>
         <div class="stat-box factual">
           <div class="label">Factually Ineligible</div>
-          <div class="value" id="factualCount">—</div>
+          <div class="value" id="factualCount">...</div>
           <div class="sub">Confirmed duplicates + Age &gt; 115 + Invalid Registration</div>
         </div>
         <div class="stat-box factual">
           <div class="label">Invalid Registration</div>
-          <div class="value" id="invalidRegCount">—</div>
+          <div class="value" id="invalidRegCount">...</div>
           <div class="sub">PO Box used as residential address</div>
         </div>
         <div class="stat-box possibly">
           <div class="label">Possibly Ineligible</div>
-          <div class="value" id="possiblyCount">—</div>
+          <div class="value" id="possiblyCount">...</div>
           <div class="sub">Non-residential or 10+ at one address</div>
         </div>
         <div class="stat-box summary">
           <div class="label">Total Flagged (Sum)</div>
-          <div class="value" id="totalCount">—</div>
-          <div class="sub" id="totalPct">— of registration</div>
+          <div class="value" id="totalCount">...</div>
+          <div class="sub" id="totalPct">... of registration</div>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <h2>Factually Ineligible — Breakdown</h2>
+      <h2>Factually Ineligible Breakdown</h2>
       <div class="breakdown">
         <div class="breakdown-row"><span class="key">Invalid registration (PO Box as residential address)</span><span class="val" id="invalidRegBreakdown">0</span></div>
         <div class="breakdown-row"><span class="key">Invalid address (non-existent, placeholder, or junk data)</span><span class="val" id="invalidAddrBreakdown">0</span></div>
@@ -318,22 +318,22 @@
       </details>
 
       <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1);">
-        <button id="generateSummary" style="background:#ef4444; color:#fff; font-size:1.05em; padding:13px 26px;">Generate Summary — Download all Factually Ineligible records (with timestamp)</button>
+        <button id="generateSummary" style="background:#ef4444; color:#fff; font-size:1.05em; padding:13px 26px;">Generate Summary: Download all Factually Ineligible records (with timestamp)</button>
       </div>
 
       <div style="margin-top:18px; padding:14px 16px; background:rgba(59,130,246,.08); border-left:4px solid #3b82f6; border-radius:6px;">
         <h3 style="font-size:1em; color:#f8d568; margin-bottom:8px;">What can I do about "Factually Ineligible" voters on my state's voter rolls?</h3>
         <p style="font-size:0.95em; color:#d1d5db; line-height:1.5;">
-          Submit these to your state's Secretary of State for removal. Most Secretary of State offices have an election integrity contact or formal "voter list maintenance" procedure for reporting ineligible registrations. Each state's process is different — many accept formal challenges in writing, citing the statutory basis for removal (deceased, ineligible address, duplicate registration, etc.). Use the downloaded CSV as supporting evidence.
+          Submit these to your state's Secretary of State for removal. Most Secretary of State offices have an election integrity contact or formal "voter list maintenance" procedure for reporting ineligible registrations. Each state's process is different. Many accept formal challenges in writing, citing the statutory basis for removal (deceased, ineligible address, duplicate registration, etc.). Use the downloaded CSV as supporting evidence.
         </p>
       </div>
     </div>
 
     <div class="card" style="border-left:4px solid #64748b;">
-      <h2 style="color:#94a3b8;">Likely Name Collisions — <span style="font-size:0.7em; color:#94a3b8;">(informational, NOT counted)</span></h2>
+      <h2 style="color:#94a3b8;">Likely Name Collisions <span style="font-size:0.7em; color:#94a3b8;">(informational, NOT counted)</span></h2>
       <p style="font-size:0.9em; color:#b8c5d6; margin-bottom:10px;">
         Records where two or more voters share the same full name and date of birth but live at different addresses.
-        For sources that only provide a birth year (e.g. Washington), this can be two different people who share a popular name and the same DOB — common Anglo and Hispanic names produce many such matches. <em>Not</em> counted in Factually Ineligible.
+        For sources that only provide a birth year (e.g. Washington), this can be two different people who share a popular name and the same DOB. Common Anglo and Hispanic names produce many such matches. <em>Not</em> counted in Factually Ineligible.
       </p>
       <div class="breakdown">
         <div class="breakdown-row"><span class="key">Same full name + DOB at different addresses</span><span class="val" id="collisionCount">0</span></div>
@@ -346,7 +346,7 @@
     </div>
 
     <div class="card">
-      <h2>Possibly Ineligible — Breakdown</h2>
+      <h2>Possibly Ineligible Breakdown</h2>
       <div class="breakdown">
         <div class="breakdown-row"><span class="key">At non-residential addresses (hotels, prisons, businesses, etc.)</span><span class="val" id="nonResCount">0</span></div>
         <div class="breakdown-row"><span class="key">10+ voters at a single physical address</span><span class="val" id="overCrowdCount">0</span></div>
@@ -357,13 +357,13 @@
         <button class="download-btn" id="downloadNonRes">Download full non-residential list (CSV)</button>
       </details>
       <details>
-        <summary>Shared PO Box concentration (informational — these voters are already counted under Invalid Registration above)</summary>
-        <p style="font-size:0.85em;color:#94a3b8;margin:6px 0;">PO Boxes shared by 3+ voters — useful for spotting coordinated registrations at the same box.</p>
+        <summary>Shared PO Box concentration (informational: these voters are already counted under Invalid Registration above)</summary>
+        <p style="font-size:0.85em;color:#94a3b8;margin:6px 0;">PO Boxes shared by 3+ voters. Useful for spotting coordinated registrations at the same box.</p>
         <div id="poBoxTableContainer"></div>
         <button class="download-btn" id="downloadPoBox">Download full shared-PO-Box list (CSV)</button>
       </details>
       <details>
-        <summary>View addresses with 10+ voters (top 50 addresses) &mdash; click "Lookup" to query OpenStreetMap</summary>
+        <summary>View addresses with 10+ voters (top 50 addresses). Click "Lookup" to query OpenStreetMap</summary>
         <p style="font-size:0.85em;color:#94a3b8;margin:8px 0;">
           OpenStreetMap lookups identify what type of building is at an address (residential, apartment complex, nursing home, etc.). One lookup per click; please wait ~1 second between clicks (OSM rate limit).
         </p>
@@ -378,7 +378,7 @@
     </div>
 
     <div class="card" style="border-left:4px solid #3b82f6;">
-      <h2>Cross-Compare With Another File &mdash; <span style="font-size:0.7em;color:#94a3b8;">(optional)</span></h2>
+      <h2>Cross-Compare With Another File <span style="font-size:0.7em;color:#94a3b8;">(optional)</span></h2>
       <p style="font-size:0.9em;color:#b8c5d6;margin-bottom:10px;">
         Upload a <strong>second voter registry</strong> (e.g. another state's file), or a <strong>death records list</strong> with name + birth year columns. Records that appear in both files will be flagged. Matching uses Full Name + Birth Year (with middle name required for year-only data sources) for the same reason duplicates do.
       </p>
@@ -417,7 +417,7 @@
       Claro Vero only analyzes data uploaded by the user. It does not verify, confirm, or prove any claim of voter fraud, ineligibility, or wrongdoing. The flags produced by this tool are statistical signals derived from name, date-of-birth, and address fields; they can include false positives caused by common names, shared family households, recently moved voters, data-entry errors, or other benign explanations. Further investigation is required into any individual record before drawing any conclusion or taking action. Use the downloadable lists as a starting point for inquiry with your Secretary of State or local election authority, not as proof of misconduct.
     </p>
     <p style="margin-top:10px; color:#6b7280; font-size:0.85em;">
-      Claro Vero &mdash; By D3 Labs &nbsp;&middot;&nbsp; Eligible-voter estimates from U.S. Census Bureau CVAP (2022 ACS).
+      Claro Vero &nbsp;&middot;&nbsp; By D3 Labs &nbsp;&middot;&nbsp; Eligible-voter estimates from U.S. Census Bureau CVAP (2022 ACS).
     </p>
   </div>
 </footer>
@@ -497,7 +497,7 @@ document.getElementById('compareBtn').addEventListener('click', async () => {
     const result = await runCrossCompare(compareFile, primaryResult.matchKeys, (bytes, total) => {
       const pct = total ? Math.min(99, (bytes / total) * 100) : 0;
       cpBar.style.width = pct.toFixed(1) + '%';
-      setCS(`Scanning... ${pct.toFixed(0)}% — ${(result && result.totalRows || 0).toLocaleString()} records read`, 'info');
+      setCS(`Scanning... ${pct.toFixed(0)}%, ${(result && result.totalRows || 0).toLocaleString()} records read`, 'info');
     });
     cpBar.style.width = '100%';
     document.getElementById('compareTotal').textContent = fmt(result.totalRows);
@@ -538,20 +538,21 @@ const FIELD_PATTERNS = {
   middleName:[/^middle[\s_-]*name$/i, /^mname$/i, /^middle$/i, /^mi$/i, /^middle[\s_-]*init/i],
   dob:       [/^dob$/i, /^date[\s_-]*of[\s_-]*birth$/i, /^birth[\s_-]*date$/i, /^birthday$/i, /^birthdate$/i,
               /^birth[\s_-]*year$/i, /^birthyear$/i, /^year[\s_-]*of[\s_-]*birth$/i, /^yob$/i],
+  age:       [/^age$/i, /^voter[\s_-]*age$/i, /^current[\s_-]*age$/i, /^age[\s_-]*at[\s_-]*registration$/i],
   voterId:   [/^voter[\s_-]*id$/i, /^reg[\s_-]*num/i, /^registration[\s_-]*num/i, /^state[\s_-]*voter[\s_-]*id/i, /^statevoterid$/i, /^sos[\s_-]*voter/i, /^id$/i],
   addr1:     [/^residential[\s_-]*addr/i, /^res[\s_-]*addr/i, /^street[\s_-]*addr/i, /^address[\s_-]*1?$/i, /^addr[\s_-]*1?$/i, /^physical[\s_-]*addr/i, /^home[\s_-]*addr/i],
   addr2:     [/^address[\s_-]*2$/i, /^addr[\s_-]*2$/i, /^unit$/i, /^apt$/i, /^suite$/i],
   city:      [/^city$/i, /^res[\s_-]*city/i, /^residential[\s_-]*city/i, /^reg[\s_-]*city$/i, /^regcity$/i],
   zip:       [/^zip$/i, /^postal[\s_-]*code$/i, /^zipcode$/i, /^zip[\s_-]*code$/i, /^res[\s_-]*zip/i, /^reg[\s_-]*zip[\s_-]*code$/i, /^regzipcode$/i, /^reg[\s_-]*zip$/i],
-  // Multi-column address parts (e.g. WA state format)
-  streetNum:  [/^reg[\s_-]*st[\s_-]*num$/i, /^regstnum$/i, /^st[\s_-]*num$/i, /^street[\s_-]*num/i, /^house[\s_-]*num/i, /^addr[\s_-]*num/i],
-  streetFrac: [/^reg[\s_-]*st[\s_-]*frac$/i, /^regstfrac$/i, /^st[\s_-]*frac$/i, /^street[\s_-]*frac/i],
-  streetName: [/^reg[\s_-]*st[\s_-]*name$/i, /^regstname$/i, /^st[\s_-]*name$/i, /^street[\s_-]*name$/i],
-  streetType: [/^reg[\s_-]*st[\s_-]*type$/i, /^regsttype$/i, /^st[\s_-]*type$/i, /^street[\s_-]*type$/i, /^street[\s_-]*suffix/i],
-  preDir:     [/^reg[\s_-]*st[\s_-]*pre[\s_-]*direction$/i, /^regstpredirection$/i, /^pre[\s_-]*direction$/i, /^pre[\s_-]*dir$/i],
-  postDir:    [/^reg[\s_-]*st[\s_-]*post[\s_-]*direction$/i, /^regstpostdirection$/i, /^post[\s_-]*direction$/i, /^post[\s_-]*dir$/i],
-  unitType:   [/^reg[\s_-]*unit[\s_-]*type$/i, /^regunittype$/i, /^unit[\s_-]*type$/i],
-  unitNum:    [/^reg[\s_-]*st[\s_-]*unit[\s_-]*num$/i, /^regstunitnum$/i, /^unit[\s_-]*num$/i, /^unit[\s_-]*number$/i],
+  // Multi-column address parts (e.g. WA "RegSt*" format and ID "Res*" format)
+  streetNum:  [/^reg[\s_-]*st[\s_-]*num$/i, /^regstnum$/i, /^st[\s_-]*num$/i, /^street[\s_-]*num/i, /^house[\s_-]*num/i, /^addr[\s_-]*num/i, /^res[\s_-]*house[\s_-]*num/i, /^reshousenumber$/i],
+  streetFrac: [/^reg[\s_-]*st[\s_-]*frac$/i, /^regstfrac$/i, /^st[\s_-]*frac$/i, /^street[\s_-]*frac/i, /^res[\s_-]*house[\s_-]*partial$/i, /^house[\s_-]*partial$/i],
+  streetName: [/^reg[\s_-]*st[\s_-]*name$/i, /^regstname$/i, /^st[\s_-]*name$/i, /^street[\s_-]*name$/i, /^res[\s_-]*street$/i, /^resstreet$/i],
+  streetType: [/^reg[\s_-]*st[\s_-]*type$/i, /^regsttype$/i, /^st[\s_-]*type$/i, /^street[\s_-]*type$/i, /^street[\s_-]*suffix/i, /^res[\s_-]*street[\s_-]*type$/i, /^resstreettype$/i],
+  preDir:     [/^reg[\s_-]*st[\s_-]*pre[\s_-]*direction$/i, /^regstpredirection$/i, /^pre[\s_-]*direction$/i, /^pre[\s_-]*dir$/i, /^res[\s_-]*pre[\s_-]*dir$/i, /^respredir$/i],
+  postDir:    [/^reg[\s_-]*st[\s_-]*post[\s_-]*direction$/i, /^regstpostdirection$/i, /^post[\s_-]*direction$/i, /^post[\s_-]*dir$/i, /^res[\s_-]*post[\s_-]*dir$/i, /^respostdir$/i],
+  unitType:   [/^reg[\s_-]*unit[\s_-]*type$/i, /^regunittype$/i, /^unit[\s_-]*type$/i, /^res[\s_-]*sub[\s_-]*location[\s_-]*type$/i, /^ressublocationtype$/i, /^sub[\s_-]*location[\s_-]*type$/i],
+  unitNum:    [/^reg[\s_-]*st[\s_-]*unit[\s_-]*num$/i, /^regstunitnum$/i, /^unit[\s_-]*num$/i, /^unit[\s_-]*number$/i, /^res[\s_-]*sub[\s_-]*location$/i, /^ressublocation$/i, /^sub[\s_-]*location$/i],
   status:     [/^status[\s_-]*code$/i, /^statuscode$/i, /^voter[\s_-]*status$/i, /^status$/i]
 };
 
@@ -587,6 +588,11 @@ function detectColumns(headers) {
     const hdr = String(headers[mapping.dob]).toLowerCase().trim();
     mapping.dobIsYearOnly = /year/.test(hdr) && !/date/.test(hdr);
   }
+  // If there is no DOB column but there IS an Age column (e.g. Idaho), we derive an
+  // approximate birth year from age. Treat it as year-only precision (so name-based
+  // duplicate matching requires a middle name, like other year-only sources).
+  mapping.ageOnly = (mapping.dob == null && mapping.age != null);
+  if (mapping.ageOnly) mapping.dobIsYearOnly = true;
   return mapping;
 }
 
@@ -670,7 +676,7 @@ async function streamParseFile(file, onRow, onProgress) {
         }
       }
 
-      // Tight char-by-char loop — handles row/field boundaries across chunks
+      // Tight char-by-char loop; handles row/field boundaries across chunks
       for (let i = 0; i < chunk.length; i++) {
         const ch = chunk[i];
         if (inQuote) {
@@ -765,7 +771,7 @@ function normAddr(s) {
 }
 
 /* ====== NON-RESIDENTIAL ADDRESS DETECTION ====== */
-// NOTE: PO Boxes are intentionally NOT in this list — many legitimate rural voters
+// NOTE: PO Boxes are intentionally NOT in this list. Many legitimate rural voters
 // use PO Boxes for mail. Instead we count shared PO Boxes separately and flag any
 // PO Box with 3+ registered voters as Possibly Ineligible (see extractPOBox below).
 const NON_RES_PATTERNS = [
@@ -792,10 +798,10 @@ function isNonResidential(addr) {
   if (!addr) return false;
   const s = String(addr).trim();
   if (!s) return false;
-  // PO Boxes are now counted separately — don't treat them as non-residential
+  // PO Boxes are now counted separately, so don't treat them as non-residential
   if (extractPOBox(s)) return false;
   if (NON_RES_PATTERNS.some(p => p.test(s))) return true;
-  // No street number at all (just words, length > 4) — likely non-residential
+  // No street number at all (just words, length > 4): likely non-residential
   if (s.length > 4 && !/\d/.test(s)) return true;
   return false;
 }
@@ -808,7 +814,7 @@ function extractPOBox(addr) {
   return m ? 'POBOX-' + m[1] : null;
 }
 
-// Detects addresses that are non-existent / placeholders / junk data —
+// Detects addresses that are non-existent / placeholders / junk data,
 // e.g. "UNKNOWN", "N/A", just digits with no street, just symbols, etc.
 // These are treated as Factually Ineligible (cannot be a valid residence).
 const INVALID_ADDR_PATTERNS = [
@@ -857,7 +863,7 @@ function createAnalyzer() {
     ageFlags: [],
     nonResRows: [],
     addrCounts: new Map(),
-    addrSamples: new Map(),   // one original (unnormalized) address sample per addr key — used for OSM lookups
+    addrSamples: new Map(),   // one original (unnormalized) address sample per addr key, used for OSM lookups
     poBoxCounts: new Map(),   // POBOX-XXX -> [rowIdxs] across the file
     allPoBoxIdxs: new Set(),  // every voter using a PO Box (all are Invalid Registration)
     poBoxRows: [],            // sampled rows for display/CSV
@@ -865,10 +871,10 @@ function createAnalyzer() {
     invalidAddrIdxs: new Set(),
     invalidAddrRows: [],
     maxInvalidAddrRows: 500000,
-    crossKeys: new Set(),     // fn|mn|ln|year — unified key for cross-file comparison (independent of DOB precision)
+    crossKeys: new Set(),     // fn|mn|ln|year: unified key for cross-file comparison (independent of DOB precision)
     nonResIdxs: new Set(),
     dupIdxs: new Set(),         // counted in Factually Ineligible
-    collisionIdxs: new Set(),   // NOT counted — informational only
+    collisionIdxs: new Set(),   // NOT counted, informational only
     ageIdxs: new Set(),
     maxDupRows: 200000,
     maxCollisionRows: 500000,
@@ -897,22 +903,34 @@ function createAnalyzer() {
     const fn = m.firstName != null ? normStr(r[m.firstName]) : '';
     const mn = m.middleName != null ? normStr(r[m.middleName]) : '';
     const ln = m.lastName != null ? normStr(r[m.lastName]) : '';
-    const dobRaw = m.dob != null ? r[m.dob] : null;
-    const dob = parseDate(dobRaw);
+    const dob = m.dob != null ? parseDate(r[m.dob]) : null;
     const id = m.voterId != null ? normStr(r[m.voterId]) : '';
     const addr1 = buildAddress(r, m);
     const city = m.city != null ? r[m.city] : '';
     const zip = m.zip != null ? r[m.zip] : '';
 
-    // Age > 115
+    // Determine effective age and birth year.
+    // Prefer a real DOB; otherwise fall back to an Age column (e.g. Idaho).
+    let ageVal = null, birthYear = null, dobLabel = '';
     if (dob) {
-      const age = ageFromDOB(dob, state.now);
-      if (age != null && age > 115) {
-        state.ageIdxs.add(idx);
-        if (state.ageFlags.length < state.maxAgeRows) {
-          state.ageFlags.push({ idx, row: r.slice(), age, dob: dob.toISOString().slice(0,10) });
-        } else state.truncated.age = true;
+      birthYear = dob.getFullYear();
+      ageVal = ageFromDOB(dob, state.now);
+      dobLabel = dob.toISOString().slice(0,10);
+    } else if (m.age != null) {
+      const a = parseInt(String(r[m.age] == null ? '' : r[m.age]).trim(), 10);
+      if (!isNaN(a) && a >= 0 && a < 200) {
+        ageVal = a;
+        birthYear = state.now.getFullYear() - a;   // approximate (±1 yr)
+        dobLabel = 'age ' + a + ' (~' + birthYear + ')';
       }
+    }
+
+    // Age > 115
+    if (ageVal != null && ageVal > 115) {
+      state.ageIdxs.add(idx);
+      if (state.ageFlags.length < state.maxAgeRows) {
+        state.ageFlags.push({ idx, row: r.slice(), age: ageVal, dob: dobLabel });
+      } else state.truncated.age = true;
     }
 
     // Duplicate by Voter ID
@@ -926,21 +944,21 @@ function createAnalyzer() {
     }
 
     // Unified cross-compare key (always year-only, with middle name required)
-    if (fn && mn && ln && dob) {
-      state.crossKeys.add(fn + '|' + mn + '|' + ln + '|' + dob.getFullYear());
+    if (fn && mn && ln && birthYear != null) {
+      state.crossKeys.add(fn + '|' + mn + '|' + ln + '|' + birthYear);
     }
 
-    // Duplicate by Name + DOB — tiered by whether the address also matches.
-    //   * Same name + DOB + same address  →  Confirmed duplicate (counted)
-    //   * Same name + DOB + different address  →  Name collision (informational only)
-    // For year-only DOB sources (e.g. WA Birthyear), we additionally require a
-    // middle-name match because first+last+year alone is too noisy for common names.
+    // Duplicate by Name + DOB, tiered by whether the address also matches.
+    //   * Same name + DOB + same address  ->  Confirmed duplicate (counted)
+    //   * Same name + DOB + different address  ->  Name collision (informational only)
+    // For year-only / age-derived sources we additionally require a middle-name
+    // match because first+last+year alone is too noisy for common names.
     let nameDobKey = null;
     let nameDobReason = null;
     if (m.dobIsYearOnly) {
-      if (fn && mn && ln && dob) {
-        nameDobKey = fn + '|' + mn + '|' + ln + '|' + dob.getFullYear();
-        nameDobReason = 'Same Full Name + Birth Year';
+      if (fn && mn && ln && birthYear != null) {
+        nameDobKey = fn + '|' + mn + '|' + ln + '|' + birthYear;
+        nameDobReason = m.ageOnly ? 'Same Full Name + Age' : 'Same Full Name + Birth Year';
       }
     } else if (fn && ln && dob) {
       nameDobKey = fn + '|' + ln + '|' + dob.toISOString().slice(0,10);
@@ -959,7 +977,7 @@ function createAnalyzer() {
         } else {
           state.collisionIdxs.add(idx);
           if (state.collisions.length < state.maxCollisionRows) {
-            state.collisions.push({ idx, row: r.slice(), reason: nameDobReason + ' (different address — likely name collision)', key: nameDobKey });
+            state.collisions.push({ idx, row: r.slice(), reason: nameDobReason + ' (different address, likely name collision)', key: nameDobKey });
           } else state.truncated.collision = true;
         }
       } else {
@@ -967,7 +985,7 @@ function createAnalyzer() {
       }
     }
 
-    // PO Box check (takes priority over non-residential — legitimate rural addresses use them)
+    // PO Box check (takes priority over non-residential; legitimate rural addresses use them)
     const addr2Str = m.addr2 != null ? String(r[m.addr2] || '').trim() : '';
     const combined = (addr1 + ' ' + addr2Str).trim();
     const poBoxKey = extractPOBox(combined);
@@ -1103,7 +1121,7 @@ analyzeBtn.addEventListener('click', async () => {
         setStatus(`Parsing... ${st.totalRows.toLocaleString()} records read (${pct.toFixed(0)}%)`, 'info');
       });
     } else {
-      // Excel path — load whole workbook, then feed rows
+      // Excel path: load whole workbook, then feed rows
       setStatus('Reading Excel file...', 'info');
       progressBar.style.width = '15%';
       const data = await uploadedFile.arrayBuffer();
@@ -1226,10 +1244,15 @@ async function runCrossCompare(file, primaryKeys, onProgress) {
     const fn = m.firstName != null ? normStr(r[m.firstName]) : '';
     const mn = m.middleName != null ? normStr(r[m.middleName]) : '';
     const ln = m.lastName != null ? normStr(r[m.lastName]) : '';
-    const dobRaw = m.dob != null ? r[m.dob] : null;
-    const dob = parseDate(dobRaw);
-    if (fn && mn && ln && dob) {
-      const key = fn + '|' + mn + '|' + ln + '|' + dob.getFullYear();
+    const dob = m.dob != null ? parseDate(r[m.dob]) : null;
+    let birthYear = null;
+    if (dob) birthYear = dob.getFullYear();
+    else if (m.age != null) {
+      const a = parseInt(String(r[m.age] == null ? '' : r[m.age]).trim(), 10);
+      if (!isNaN(a) && a >= 0 && a < 200) birthYear = (new Date()).getFullYear() - a;
+    }
+    if (fn && mn && ln && birthYear != null) {
+      const key = fn + '|' + mn + '|' + ln + '|' + birthYear;
       if (primaryKeys.has(key)) {
         if (matches.length < maxMatches) matches.push({ row: r.slice(), key });
         else truncated = true;
@@ -1261,7 +1284,7 @@ function renderResults(r, headers, mapping, totalRows) {
   const state = stateSelect.value;
   const cvap = STATE_CVAP[state];
   document.getElementById('eligibleCount').textContent = fmt(cvap);
-  document.getElementById('eligibleSub').textContent = `${state} — U.S. citizens age 18+ (2022 CVAP)`;
+  document.getElementById('eligibleSub').textContent = `${state}, U.S. citizens age 18+ (2022 CVAP)`;
   document.getElementById('registeredCount').textContent = fmt(totalRows);
   const regPct = ((totalRows / cvap) * 100).toFixed(1);
   document.getElementById('registeredSub').textContent = `${regPct}% of eligible population`;
@@ -1292,7 +1315,7 @@ function renderResults(r, headers, mapping, totalRows) {
   mapEl.innerHTML = '';
   const FIELD_LABELS = {
     firstName: 'First Name', lastName: 'Last Name', middleName: 'Middle Name',
-    dob: 'Date of Birth / Birth Year', voterId: 'Voter ID',
+    dob: 'Date of Birth / Birth Year', age: 'Age', voterId: 'Voter ID',
     addr1: 'Residential Address (single column)',
     streetNum: 'Street Number', streetFrac: 'Street Fraction',
     preDir: 'Pre-Direction', streetName: 'Street Name', streetType: 'Street Type', postDir: 'Post-Direction',
@@ -1335,7 +1358,7 @@ function renderResults(r, headers, mapping, totalRows) {
   document.getElementById('downloadInvalidReg').onclick = () => downloadCSV('invalid_registration.csv', headers.concat(['_FlaggedAddress','_PO_Box']), (r.invalidRegRows || []).map(p => p.row.concat([p.address, p.poBox])));
   document.getElementById('downloadInvalidAddr').onclick = () => downloadCSV('invalid_addresses.csv', headers.concat(['_FlaggedAddress']), (r.invalidAddrRows || []).map(p => p.row.concat([p.address])));
 
-  // Generate Summary — bundles ALL Factually Ineligible rows into one timestamped CSV
+  // Generate Summary: bundles ALL Factually Ineligible rows into one timestamped CSV
   document.getElementById('generateSummary').onclick = () => {
     const ts = new Date();
     const tsStr = ts.toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -1377,7 +1400,7 @@ function renderInvalidAddrTable(items, headers) {
   cont.innerHTML = html;
 }
 
-/* ====== SNAPSHOT (Canvas image of overview stats — no PII) ====== */
+/* ====== SNAPSHOT (Canvas image of overview stats, no PII) ====== */
 function wrapText(ctx, text, maxWidth) {
   if (!text) return [];
   const words = String(text).split(/\s+/);
@@ -1427,10 +1450,10 @@ function generateSnapshot() {
   // Sub-line: state + timestamp
   ctx.fillStyle = '#94a3b8';
   ctx.font = '20px Arial, sans-serif';
-  const tsLine = (stateSelect.value || 'No state selected') + ' — Generated ' + new Date().toLocaleString();
+  const tsLine = (stateSelect.value || 'No state selected') + '  ·  Generated ' + new Date().toLocaleString();
   ctx.fillText(tsLine, W / 2, 175);
 
-  // Stats — pull from DOM (numbers only, no PII).
+  // Stats: pull from DOM (numbers only, no PII).
   // Sub-text reads from the page sub-labels where they are dynamic; static text otherwise.
   const subOf = id => { const el = document.getElementById(id); return el ? el.textContent : ''; };
   const stats = [
@@ -1546,7 +1569,7 @@ function renderOverCrowdTable(items) {
       '<td>' + escapeHtml(a.city || '') + '</td>' +
       '<td>' + escapeHtml(a.zip || '') + '</td>' +
       '<td>' + o.count + '</td>' +
-      '<td id="osm-result-' + i + '"><span style="color:#94a3b8;">—</span></td>' +
+      '<td id="osm-result-' + i + '"><span style="color:#94a3b8;">...</span></td>' +
       '<td><button class="download-btn" style="font-size:0.75em;padding:5px 10px;" onclick="doOSMLookup(' + i + ", '" + safeQuery + "')\">Lookup</button></td>" +
       '</tr>';
   });
